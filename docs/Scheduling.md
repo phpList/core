@@ -18,8 +18,7 @@ bin/console messenger:consume scheduler_default
 | `phplist:update-tlds`                  | 1 month   | `PHPLIST_SCHEDULE_TLDS`     |
 | `phplist:clean-up-old-session-tokens`  | 1 day     | `PHPLIST_SCHEDULE_CLEANUP`  |
 
-Values are relative interval strings (`"5 minutes"`, `"1 day"`); an empty value disables that entry. The
-defaults are (queue every minute, bounces daily).
+Values are relative interval strings (`"5 minutes"`, `"1 day"`); an empty value disables that entry.
 
 Overlapping runs are prevented: the schedule is locked, and `phplist:process-queue` /
 `phplist:bounces:process` keep their own locks, so a slow run makes the next one exit instead of piling up.
