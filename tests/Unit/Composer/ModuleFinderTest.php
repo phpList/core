@@ -165,4 +165,42 @@ class ModuleFinderTest extends TestCase
 
         self::assertSame(self::YAML_COMMENT . "\n" . Yaml::dump($bundles), $result);
     }
+
+    public function testFindRoutesKeepsRoutesWithTheSameNameFromDifferentModules(): void
+    {
+        $route = ['resource' => '@SomeBundle/Controller/', 'prefix' => '/'];
+        $this->packageRepository
+            ->method('findAll')
+            ->willReturn([
+                $this->buildMockPackage(
+                    ['phplist/core' => ['routes' => ['homepage' => $route]]],
+                    'phplist/web-frontend'
+                ),
+                $this->buildMockPackage(['phplist/core' => ['routes' => ['homepage' => $route]]], 'other/module'),
+            ]);
+
+        $result = $this->subject->findRoutes();
+
+        self::assertSame(['phplist/web-frontend.homepage', 'other/module.homepage'], array_keys($result));
+    }
+
+    public function testFindRoutesReturnsRoutesInPackageOrderSoThatEarlierPackagesWin(): void
+    {
+        $this->packageRepository
+            ->method('findAll')
+            ->willReturn([
+                $this->buildMockPackage(
+                    ['phplist/core' => ['routes' => ['b' => ['prefix' => '/']]]],
+                    'first/package'
+                ),
+                $this->buildMockPackage(
+                    ['phplist/core' => ['routes' => ['a' => ['prefix' => '/']]]],
+                    'second/package'
+                ),
+            ]);
+
+        $result = $this->subject->findRoutes();
+
+        self::assertSame(['first/package.b', 'second/package.a'], array_keys($result));
+    }
 }
