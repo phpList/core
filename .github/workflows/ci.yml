@@ -66,6 +66,8 @@ jobs:
           restore-keys: ${{ runner.os }}-composer-
       - name: Install Composer dependencies
         run: composer install --no-progress --prefer-dist --optimize-autoloader
+      - name: Check Symfony requirements
+        run: vendor/bin/requirements-checker
       - name: Validating composer.json
         run: composer validate --no-check-all --no-check-lock --strict;
       - name: Linting all php files
