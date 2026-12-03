@@ -14,6 +14,9 @@ monolog:
         main:
             type: fingers_crossed
             action_level: error
+            # keep only the latest records as context for an error: unbounded, the buffer grows with every log line
+            # of a long-running worker or campaign send, until the process runs out of memory
+            buffer_size: 200
             handler: nested
         nested:
             type: stream
