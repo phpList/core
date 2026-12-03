@@ -13,8 +13,9 @@ use PhpList\Core\Domain\Configuration\Service\Manager\ConfigManager;
 use PhpList\Core\Domain\Configuration\Service\Provider\ConfigProvider;
 use PhpList\Core\Domain\Messaging\Model\TemplateImage;
 use PhpList\Core\Domain\Messaging\Repository\TemplateImageRepository;
+use Symfony\Contracts\Service\ResetInterface;
 
-class TemplateImageEmbedder
+class TemplateImageEmbedder implements ResetInterface
 {
 
     /** @var array<string,string> extension => mime */
@@ -30,6 +31,9 @@ class TemplateImageEmbedder
         'swf'  => 'application/x-shockwave-flash',
     ];
     public array $attachment = [];
+
+    /** @var array<string, TemplateImage|null> lookups made while processing one message (including misses) */
+    private array $templateImages = [];
 
     public function __construct(
         private readonly ConfigProvider $configProvider,
@@ -222,7 +226,21 @@ class TemplateImageEmbedder
             $templateId = 0;
         }
 
-        return $this->templateImageRepository->findByTemplateIdAndFilename($templateId, $filename);
+        // a campaign repeats the same images for every recipient: look each one up once, not once per email
+        $key = $templateId . '|' . $filename;
+        if (!array_key_exists($key, $this->templateImages)) {
+            $this->templateImages[$key] = $this->templateImageRepository->findByTemplateIdAndFilename(
+                $templateId,
+                $filename
+            );
+        }
+
+        return $this->templateImages[$key];
+    }
+
+    public function reset(): void
+    {
+        $this->templateImages = [];
     }
 
     private function embedExternalImages(string $html, int $messageId, string $extensions): string

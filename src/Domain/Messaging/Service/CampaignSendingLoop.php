@@ -6,6 +6,7 @@ namespace PhpList\Core\Domain\Messaging\Service;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Generator;
+use PhpList\Core\Domain\Analytics\Service\LinkTrackService;
 use PhpList\Core\Domain\Messaging\Exception\MessageCacheMissingException;
 use PhpList\Core\Domain\Messaging\Model\Dto\MessagePrecacheDto;
 use PhpList\Core\Domain\Messaging\Model\Message;
@@ -39,6 +40,7 @@ class CampaignSendingLoop
         private readonly LoggerInterface $logger,
         private readonly EntityManagerInterface $entityManager,
         private readonly SubscriberRepository $subscriberRepository,
+        private readonly LinkTrackService $linkTrackService,
     ) {
     }
 
@@ -49,6 +51,20 @@ class CampaignSendingLoop
      * @throws MessageCacheMissingException if the precached message content has expired from cache
      */
     public function run(Message $campaign, array $subscriberIds, string $cacheKey): bool
+    {
+        $this->linkTrackService->beginBuffering();
+        try {
+            return $this->sendToRecipients($campaign, $subscriberIds, $cacheKey);
+        } finally {
+            $this->linkTrackService->endBuffering();
+        }
+    }
+
+    /**
+     * @param int[] $subscriberIds
+     * @throws MessageCacheMissingException
+     */
+    private function sendToRecipients(Message $campaign, array $subscriberIds, string $cacheKey): bool
     {
         $this->timeLimiter->start();
         $stoppedEarly = false;
@@ -181,6 +197,7 @@ class CampaignSendingLoop
     {
         $offset = 0;
         foreach (array_chunk($subscriberIds, self::BATCH_SIZE) as $batchIds) {
+            $this->linkTrackService->flushBufferedTotals();
             $subscribers = $this->subscriberRepository->findByIds($batchIds);
             foreach ($batchIds as $position => $id) {
                 if (isset($subscribers[$id])) {

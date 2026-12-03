@@ -248,6 +248,51 @@ class LinkTrackServiceTest extends TestCase
         self::assertSame([[7, 1], [7, 2]], $incremented);
     }
 
+    public function testBufferedTotalsAreWrittenOnceWithTheirCountWhenFlushed(): void
+    {
+        $html = '<a href="https://example.com/a">1</a><a href="https://example.com/b">2</a>';
+
+        $incremented = [];
+        $this->mlRepository->method('incrementTotal')
+            ->willReturnCallback(function (int $messageId, int $forwardId, int $by = 1) use (&$incremented): void {
+                $incremented[] = [$messageId, $forwardId, $by];
+            });
+
+        $service = $this->createService();
+        $service->beginBuffering();
+        $service->trackLinks($html, '', 7, $this->subscriber);
+        $service->trackLinks($html, '', 7, $this->subscriber);
+        $service->trackLinks('<a href="https://example.com/a">1</a>', '', 7, $this->subscriber);
+
+        self::assertSame([], $incremented, 'nothing is written while buffering');
+
+        $service->flushBufferedTotals();
+        self::assertSame([[7, 1, 3], [7, 2, 2]], $incremented);
+
+        $service->flushBufferedTotals();
+        self::assertCount(2, $incremented, 'a flushed counter is not written twice');
+    }
+
+    public function testEndBufferingFlushesAndReturnsToImmediateCounting(): void
+    {
+        $html = '<a href="https://example.com/a">1</a>';
+
+        $incremented = [];
+        $this->mlRepository->method('incrementTotal')
+            ->willReturnCallback(function (int $messageId, int $forwardId, int $by = 1) use (&$incremented): void {
+                $incremented[] = [$messageId, $forwardId, $by];
+            });
+
+        $service = $this->createService();
+        $service->beginBuffering();
+        $service->trackLinks($html, '', 7, $this->subscriber);
+        $service->endBuffering();
+        self::assertSame([[7, 1, 1]], $incremented);
+
+        $service->trackLinks($html, '', 7, $this->subscriber);
+        self::assertSame([[7, 1, 1], [7, 1, 1]], $incremented, 'unbuffered again: counted straight away');
+    }
+
     public function testAnalyticsParametersAreAddedStraightToTheLinksWithoutClickTracking(): void
     {
         $this->analyticsTrackingService->expects(self::once())

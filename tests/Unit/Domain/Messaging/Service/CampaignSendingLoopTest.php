@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace PhpList\Core\Tests\Unit\Domain\Messaging\Service;
 
 use Doctrine\ORM\EntityManagerInterface;
+use PhpList\Core\Domain\Analytics\Service\LinkTrackService;
 use PhpList\Core\Domain\Messaging\Exception\MessageCacheMissingException;
 use PhpList\Core\Domain\Messaging\Model\Dto\DomainThrottleResult;
 use PhpList\Core\Domain\Messaging\Model\Dto\MessagePrecacheDto;
@@ -32,6 +33,7 @@ class CampaignSendingLoopTest extends TestCase
     private CampaignEmailSender|MockObject $emailSender;
     private EntityManagerInterface|MockObject $entityManager;
     private SubscriberRepository|MockObject $subscriberRepository;
+    private LinkTrackService|MockObject $linkTrackService;
     private CampaignSendingLoop $loop;
     private Message|MockObject $campaign;
 
@@ -44,6 +46,7 @@ class CampaignSendingLoopTest extends TestCase
         $this->emailSender = $this->createMock(CampaignEmailSender::class);
         $this->entityManager = $this->createMock(EntityManagerInterface::class);
         $this->subscriberRepository = $this->createMock(SubscriberRepository::class);
+        $this->linkTrackService = $this->createMock(LinkTrackService::class);
 
         $this->loop = new CampaignSendingLoop(
             $this->userMessageRepository,
@@ -54,6 +57,7 @@ class CampaignSendingLoopTest extends TestCase
             $this->createMock(LoggerInterface::class),
             $this->entityManager,
             $this->subscriberRepository,
+            $this->linkTrackService,
         );
 
         $this->campaign = $this->createMock(Message::class);
@@ -177,6 +181,40 @@ class CampaignSendingLoopTest extends TestCase
 
         // the failed recipient does not stop the others, but the campaign is not finished
         $this->assertTrue($this->loop->run($this->campaign, $this->recipientIds($ok, $failing), 'cache-key'));
+    }
+
+    public function testRunBuffersLinkTrackingTotalsAndFlushesThemOncePerBatchAndAtTheEnd(): void
+    {
+        $this->timeLimiter->method('shouldStop')->willReturn(false);
+        $this->domainRateLimiter->method('attemptSend')
+            ->willReturn(new DomainThrottleResult(allowed: true, domain: null));
+        $this->cache->method('get')->willReturn(new MessagePrecacheDto());
+        $this->userMessageRepository->method('findByUserAndMessage')->willReturn(null);
+        $this->emailSender->method('send')->willReturn(true);
+        $this->subscriberRepository->method('findByIds')->willReturn([]);
+
+        $this->linkTrackService->expects($this->once())->method('beginBuffering');
+        // one flush before each of the 3 batches (450 recipients) and the final one that also ends the buffering
+        $this->linkTrackService->expects($this->exactly(3))->method('flushBufferedTotals');
+        $this->linkTrackService->expects($this->once())->method('endBuffering');
+
+        $this->loop->run($this->campaign, range(1, 450), 'cache-key');
+    }
+
+    public function testRunEndsTheBufferingEvenWhenTheRunFails(): void
+    {
+        $this->timeLimiter->method('shouldStop')->willReturn(false);
+        $this->domainRateLimiter->method('attemptSend')
+            ->willReturn(new DomainThrottleResult(allowed: true, domain: null));
+        $this->cache->method('get')->willReturn(null);
+        $this->userMessageRepository->method('findByUserAndMessage')->willReturn(null);
+        $subscriber = $this->createMock(Subscriber::class);
+        $subscriber->method('getEmail')->willReturn('test@example.com');
+
+        $this->linkTrackService->expects($this->once())->method('endBuffering');
+        $this->expectException(MessageCacheMissingException::class);
+
+        $this->loop->run($this->campaign, $this->recipientIds($subscriber), 'cache-key');
     }
 
     public function testRunStopsEarlyWhenTimeLimitReached(): void

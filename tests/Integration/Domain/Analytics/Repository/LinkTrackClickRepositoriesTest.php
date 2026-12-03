@@ -68,6 +68,14 @@ class LinkTrackClickRepositoriesTest extends KernelTestCase
         self::assertSame(0, $this->findMl(7, 11)->getClicked());
     }
 
+    public function testIncrementTotalByAddsTheGivenCountToANewAndAnExistingRow(): void
+    {
+        $this->mlRepository->incrementTotal(7, 11, 40);
+        $this->mlRepository->incrementTotal(7, 11, 2);
+
+        self::assertSame(42, $this->findMl(7, 11)->getTotal());
+    }
+
     public function testRecordClickOnMlKeepsTheFirstClickAndSplitsHtmlAndText(): void
     {
         $this->mlRepository->incrementTotal(7, 11);

@@ -26,6 +26,9 @@ class LinkTrackService
     /** @var array<string, array{id: int, uuid: string}> forwards by url hash, kept for the worker's lifetime */
     private array $forwards = [];
 
+    /** @var array<int, array<int, int>>|null sent emails per forward and campaign, not yet written; null = unbuffered */
+    private ?array $pendingTotals = null;
+
     public function __construct(
         private readonly LinkTrackRepository $linkTrackRepository,
         private readonly LinkTrackForwardRepository $linkTrackForwardRepository,
@@ -36,6 +39,45 @@ class LinkTrackService
         private readonly LinkRewriter $linkRewriter,
         private readonly AnalyticsTrackingService $analyticsTrackingService,
     ) {
+    }
+
+    /**
+     * Collects the per-link sent counters in memory instead of writing them for every email: a campaign email with
+     * many links otherwise costs one UPDATE per link, per recipient. phplist3 caches them the same way and flushes
+     * them once the run is over. Call flushBufferedTotals() regularly and endBuffering() when the run finishes.
+     */
+    public function beginBuffering(): void
+    {
+        $this->pendingTotals ??= [];
+    }
+
+    public function flushBufferedTotals(): void
+    {
+        foreach ($this->pendingTotals ?? [] as $campaignId => $totals) {
+            foreach ($totals as $forwardId => $count) {
+                $this->linkTrackMlRepository->incrementTotal($campaignId, $forwardId, $count);
+            }
+        }
+        if ($this->pendingTotals !== null) {
+            $this->pendingTotals = [];
+        }
+    }
+
+    public function endBuffering(): void
+    {
+        $this->flushBufferedTotals();
+        $this->pendingTotals = null;
+    }
+
+    private function countSentEmail(int $campaignId, int $forwardId): void
+    {
+        if ($this->pendingTotals === null) {
+            $this->linkTrackMlRepository->incrementTotal($campaignId, $forwardId);
+
+            return;
+        }
+
+        $this->pendingTotals[$campaignId][$forwardId] = ($this->pendingTotals[$campaignId][$forwardId] ?? 0) + 1;
     }
 
     public function getUrlById(int $id): ?string
@@ -107,7 +149,7 @@ class LinkTrackService
         );
 
         foreach (array_keys($forwardIds) as $forwardId) {
-            $this->linkTrackMlRepository->incrementTotal($campaignId, $forwardId);
+            $this->countSentEmail($campaignId, $forwardId);
         }
 
         return [$html, $text];

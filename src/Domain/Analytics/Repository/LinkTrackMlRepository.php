@@ -15,15 +15,15 @@ use PhpList\Core\Domain\Common\Repository\AbstractRepository;
  */
 class LinkTrackMlRepository extends AbstractRepository
 {
-    /** Counts one more email of the campaign that contains the link. */
-    public function incrementTotal(int $messageId, int $forwardId): void
+    /** Counts $by more emails of the campaign that contain the link. */
+    public function incrementTotal(int $messageId, int $forwardId, int $by = 1): void
     {
         $total = $this->column('total');
 
         $this->upsert(
-            updateSql: sprintf('%1$s = COALESCE(%1$s, 0) + 1', $total),
-            updateParams: [],
-            insertColumns: [$total => 1],
+            updateSql: sprintf('%1$s = COALESCE(%1$s, 0) + :by', $total),
+            updateParams: ['by' => $by],
+            insertColumns: [$total => $by],
             messageId: $messageId,
             forwardId: $forwardId,
         );
