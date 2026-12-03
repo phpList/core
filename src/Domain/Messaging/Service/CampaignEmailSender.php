@@ -6,6 +6,7 @@ namespace PhpList\Core\Domain\Messaging\Service;
 
 use Doctrine\ORM\EntityManagerInterface;
 use PhpList\Core\Domain\Configuration\Model\ConfigOption;
+use PhpList\Core\Domain\Configuration\Model\OutputFormat;
 use PhpList\Core\Domain\Configuration\Service\Provider\ConfigProvider;
 use PhpList\Core\Domain\Messaging\Exception\AttachmentCopyException;
 use PhpList\Core\Domain\Messaging\Exception\MessageSizeLimitExceededException;
@@ -47,12 +48,18 @@ class CampaignEmailSender
     ) {
     }
 
+    /**
+     * @return bool false when sending failed and the recipient must be tried again on a later run.
+     * True when the recipient has been handled, including when it was deliberately not sent (blacklisted, etc.).
+     * @throws MessageSizeLimitExceededException when the message is too large to send, which suspends the campaign
+     * @throws AttachmentCopyException when an attachment could not be copied to the temporary send folder
+     */
     public function send(
         Message $campaign,
         Subscriber $subscriber,
         UserMessage $userMessage,
         MessagePrecacheDto $precachedContent,
-    ): void {
+    ): bool {
         try {
             $result = $this->campaignEmailBuilder->buildCampaignEmail(
                 messageId: $campaign->getId(),
@@ -66,7 +73,7 @@ class CampaignEmailSender
                 $status = $subscriber->isBlacklisted() ? UserMessageStatus::Excluded : UserMessageStatus::NotSent;
                 $this->updateUserMessageStatus($userMessage, $status);
 
-                return;
+                return true;
             }
             [$email, $sentAs] = $result;
             $this->campaignEmailBuilder->applyCampaignHeaders(email: $email, subscriber: $subscriber);
@@ -74,7 +81,9 @@ class CampaignEmailSender
             ($this->mailSizeChecker)($campaign, $email, $subscriber->hasHtmlEmail());
             $this->rateLimitedCampaignMailer->send($email);
             $this->updateUserMessageStatus($userMessage, UserMessageStatus::Sent);
-            $this->messageRepository->incrementSentCounts($campaign->getId(), $sentAs);
+            $this->incrementSentCounts($campaign, $sentAs);
+
+            return true;
         } catch (MessageSizeLimitExceededException $e) {
             // stop after the first message if size is exceeded; the oversized message was never sent
             $userMessage->setStatus(UserMessageStatus::NotSent);
@@ -95,7 +104,8 @@ class CampaignEmailSender
 
             throw $e;
         } catch (Throwable $e) {
-            $this->updateUserMessageStatus($userMessage, UserMessageStatus::NotSent);
+            // back to to-do, so the recipient is picked up again on the next run instead of being skipped for good
+            $this->updateUserMessageStatus($userMessage, UserMessageStatus::Todo);
             $this->logger->error($e->getMessage(), [
                 'subscriber_id' => $subscriber->getId(),
                 'campaign_id' => $campaign->getId(),
@@ -103,6 +113,25 @@ class CampaignEmailSender
             $this->logger->warning($this->translator->trans('Failed to send to: %subscriber_id%', [
                 '%subscriber_id%' => $subscriber->getId(),
             ]));
+
+            return false;
+        }
+    }
+
+    /**
+     * The mail has already gone out, so a failing statistics counter must not turn the recipient into a failure
+     * (it would be sent again on the retry)
+     */
+    private function incrementSentCounts(Message $campaign, OutputFormat $sentAs): void
+    {
+        try {
+            $this->messageRepository->incrementSentCounts($campaign->getId(), $sentAs);
+        } catch (Throwable $e) {
+            $this->logger->error('Could not update the sent counters of the campaign', [
+                'campaign_id' => $campaign->getId(),
+                'sent_as' => $sentAs->name,
+                'error' => $e->getMessage(),
+            ]);
         }
     }
 

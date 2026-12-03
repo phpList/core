@@ -32,8 +32,8 @@ This module should not be modified locally. It should be updated via Composer.
 
 ## Requirements
 
-* PHP 8.1 or higher
-* Symfony 6.4 components
+* PHP 8.2 or higher
+* Symfony 7.4 components
 * Doctrine ORM 3.3
 
 ## Installation
@@ -52,167 +52,22 @@ this code.
 
 ## Documentation
 
+Architecture and domain:
 * [Class structure overview](docs/ClassStructure.md)
 * [Domain model diagram](docs/DomainModel/DomainModel.svg) and [description of the domain entities](docs/DomainModel/Entities.md)
+
+Features and configuration:
 * [Mailer transports](docs/MailerTransports.md) - configuring Gmail, Amazon SES, Mailchimp, and SendGrid
 * [Asynchronous email sending](docs/AsyncEmailSending.md) - queuing email delivery with Symfony Messenger
+* [Scheduling](docs/Scheduling.md) - running recurring tasks with the Symfony Scheduler or crontab
 * [Graylog integration](docs/Graylog.md) - centralized log management
 * [Elasticsearch-backed search for big tables](docs/ElasticsearchSearch.md) - dual-write to the database and Elasticsearch, reading from Elasticsearch only
+
+Development:
+* [Development guide](docs/Development.md) - running the web server, changing the database schema, translations
+* [Developing phpList modules (plugins)](docs/ModuleDevelopment.md) - bundles, routes, database access, third-party access
 * [Generating class API docs](PHPDOC.md) - regenerating the phpDocumentor output
-
-## Running the web server
-
-The phpList application is configured so that the built-in PHP web server can
-run in development and testing mode, while Apache can run in production mode.
-
-Please first set the database credentials in `.env` (created from `.env.dist` on `composer install`/`composer update`).
-
-### Development
-
-To run the application in development mode using PHP's built-in server,
-use this command:
-
-```bash
-bin/console server:run -d public/
-```
-
-The server will then listen on `http://127.0.0.1:8000` (or, if port 8000 is
-already in use, on the next free port after 8000).
-
-You can stop the server with CTRL + C.
-
-### Testing
-
-Create test db with name phplist in your mysql DB or uncomment sqlite part in config_test.yml file to use in memory DB for functional tests.
-To run the server in testing mode (which normally will only be needed for the
-automated tests, provide the `--env` option:
-
-```bash
-bin/console server:run -d public/ --env=test
-```
-
-### Production
-
-For documentation on running the application in production mode using Apache,
-please see the
-[phpList base distribution README](https://github.com/phpList/base-distribution).
-
-## Changing the database schema
-
-Any changes to the database schema must always be done both in phpList 3 and
-later versions so that both versions always have the same schema.
-
-For changing the database schema, please edit `resources/Database/Schema.sql`
-and adapt the corresponding domain model classes and repository classes
-accordingly.
-
-## Developing phpList modules (plugins)
-
-In phpList, plugins are called **modules**. They are Composer packages which
-have the type `phplist-module`.
-
-### Bundle and route configuration
-
-If your module provides any Symfony bundles, the bundle class names need to be
-listed in the `extra` section of the module's `composer.json` like this:
-
-```json
-{
-  "extra": {
-    "phplist/core": {
-      "bundles": [
-        "Symfony\\Bundle\\FrameworkBundle\\FrameworkBundle",
-        "PhpList\\Core\\EmptyStartPageBundle\\PhpListEmptyStartPageBundle"
-      ]
-    }
-  }
-}
-```
-
-Please note that the key of the section with `extra` needs to always be
-`phplist/core`, not the name of your module package. Please have a
-look at the
-[`composer.json` in the `rest-api` module](https://github.com/phpList/rest-api/blob/master/composer.json)
-for an example.
-
-Similarly, if your module provides any routes, those also need to be listed in
-the `extra` section of the module's `composer.json` like this:
-
-```json
-{
-  "extra": {
-    "phplist/core": {
-      "routes": {
-        "homepage": {
-          "resource": "@PhpListEmptyStartPageBundle/Controller/",
-          "type": "annotation"
-        }
-      }
-    }
-  }
-}
-```
-
-You can also provide system configuration for your module:
-
-```json
-{
-  "extra": {
-    "phplist/core": {
-      "configuration": {
-        "framework": {
-          "templating": {
-            "engines": [
-              "twig"
-            ]
-          }
-        }
-      }
-    }
-  } 
-}
-```
-
-It is recommended to define the routes using
-[annotations](https://symfony.com/doc/current/routing.html#routing-examples)
-in the controller classes so that the route configuration in the composer.json
-is minimal.
-
-### Accessing the database
-
-For accessing the phpList database tables from a module, please use the
-[Doctrine](http://www.doctrine-project.org/) model and repository classes
-stored in `src/Domain/` in the `phplist/core` package (this
-package).
-
-For accessing a repository, please have it injected via
-[dependency injection](https://symfony.com/doc/current/components/dependency_injection.html).
-Please do not get the repository directly from the entity manager as this would
-skip dependency injection for that repository, causing those methods to break
-that rely on other services having been injected.
-
-Currently, only a few database tables are mapped as models/repositories. If you
-need a mode or a repository method that still is missing, please
-[submit a pull request](https://github.com/phpList/core/pulls) or
-[file an issue](https://github.com/phpList/core/issues).
-
-## Accessing the phpList data from third-party applications
-
-To access the phpList data from a third-party application (i.e., not from a
-phpList module), please use the
-[REST API](https://github.com/phpList/rest-api).
-
-## Translations
-
-To extract translation strings from the source into an XLIFF catalog:
-
-```bash
-php bin/console translation:extract --force en --format=xlf
-php bin/console messenger:setup-transports
-php bin/console messenger:consume async_email --limit=1
-php bin/console phplist:search:init-indices
-```
 
 ## Copyright
 
-phpList is copyright (C) 2000-2025 [phpList Ltd](https://www.phplist.com/).
+phpList is copyright (C) 2000-2026 [phpList Ltd](https://www.phplist.com/).

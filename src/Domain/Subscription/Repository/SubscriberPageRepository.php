@@ -53,7 +53,7 @@ class SubscriberPageRepository extends AbstractRepository implements Paginatable
             ->leftJoin(
                 SubscribePageData::class,
                 'd',
-                'WITH',
+                'ON',
                 'd.id = p.id'
             )
             ->andWhere('p.id > :afterId')

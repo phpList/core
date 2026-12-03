@@ -28,7 +28,7 @@ class UserBlacklistRepository extends AbstractRepository
 
         $queryBuilder->select('ub.email, ub.added, ubd.data AS reason')
             ->from(UserBlacklist::class, 'ub')
-            ->innerJoin(UserBlacklistData::class, 'ubd', 'WITH', 'ub.email = ubd.email')
+            ->innerJoin(UserBlacklistData::class, 'ubd', 'ON', 'ub.email = ubd.email')
             ->where('ub.email = :email')
             ->setParameter('email', $email)
             ->setMaxResults(1);
