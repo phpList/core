@@ -59,8 +59,9 @@ final class Version20251028092902MySqlUpdate extends AbstractPrefixedMigration
 
         // admintoken: a token without a value is useless
         $this->addSql('DELETE FROM phplist_admintoken WHERE value IS NULL');
-        $this->addSql('ALTER TABLE phplist_admintoken CHANGE adminid adminid INT DEFAULT NULL, CHANGE value value VARCHAR(255) NOT NULL');
-        $this->addSql('UPDATE phplist_admintoken t LEFT JOIN phplist_admin p ON t.adminid = p.id SET t.adminid = NULL WHERE t.adminid IS NOT NULL AND p.id IS NULL');
+        $this->addSql('ALTER TABLE phplist_admintoken CHANGE value value VARCHAR(255) NOT NULL');
+        // adminid stays NOT NULL, so tokens of administrators that no longer exist are removed
+        $this->addSql('DELETE t FROM phplist_admintoken t LEFT JOIN phplist_admin p ON t.adminid = p.id WHERE p.id IS NULL');
         $this->addSql('ALTER TABLE phplist_admintoken ADD CONSTRAINT FK_CB15D477B8ED4D93 FOREIGN KEY (adminid) REFERENCES phplist_admin (id) ON DELETE CASCADE');
         $this->addSql('CREATE INDEX IDX_CB15D477B8ED4D93 ON phplist_admintoken (adminid)');
 
@@ -316,7 +317,7 @@ final class Version20251028092902MySqlUpdate extends AbstractPrefixedMigration
         $this->addSql('ALTER TABLE phplist_admin_password_request CHANGE id_key id_key INT AUTO_INCREMENT NOT NULL');
         $this->addSql('ALTER TABLE phplist_admintoken DROP FOREIGN KEY FK_CB15D477B8ED4D93');
         $this->addSql('DROP INDEX IDX_CB15D477B8ED4D93 ON phplist_admintoken');
-        $this->addSql('ALTER TABLE phplist_admintoken CHANGE adminid adminid INT NOT NULL, CHANGE value value VARCHAR(255) DEFAULT NULL');
+        $this->addSql('ALTER TABLE phplist_admintoken CHANGE value value VARCHAR(255) DEFAULT NULL');
         $this->addSql('ALTER TABLE phplist_attachment CHANGE description description TEXT DEFAULT NULL');
         $this->addSql('ALTER TABLE phplist_bounce DROP INDEX phplist_bounce_statusidx, ADD INDEX statusidx (status(20))');
         $this->addSql('ALTER TABLE phplist_bounce CHANGE header header TEXT DEFAULT NULL, CHANGE data data MEDIUMBLOB DEFAULT NULL, CHANGE comment comment TEXT DEFAULT NULL');

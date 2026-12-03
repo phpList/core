@@ -40,19 +40,6 @@ final class Version20260827065637 extends AbstractPrefixedMigration
         $this->addSql('DELETE t FROM phplist_admin_attribute t INNER JOIN phplist_adminattribute p ON t.adminattributeid = p.id WHERE p.name IS NULL');
         $this->addSql('DELETE FROM phplist_adminattribute WHERE name IS NULL');
         $this->addSql('ALTER TABLE phplist_adminattribute CHANGE name name VARCHAR(255) NOT NULL');
-        // MariaDB < 10.2 and MySQL 5.6 refuse to change the nullability of a column used by a foreign key
-        // (error 1832), so the key added by Version20251028092902MySqlUpdate is dropped and re-added around it
-        $this->addSql('DELETE FROM phplist_admintoken WHERE adminid IS NULL');
-        $adminTokenTable = $this->getPrefixedTableName('phplist_admintoken');
-        $hasAdminTokenForeignKey = $schema->hasTable($adminTokenTable)
-            && $schema->getTable($adminTokenTable)->hasForeignKey('FK_CB15D477B8ED4D93');
-        if ($hasAdminTokenForeignKey) {
-            $this->addSql('ALTER TABLE phplist_admintoken DROP FOREIGN KEY FK_CB15D477B8ED4D93');
-        }
-        $this->addSql('ALTER TABLE phplist_admintoken CHANGE adminid adminid INT NOT NULL');
-        if ($hasAdminTokenForeignKey) {
-            $this->addSql('ALTER TABLE phplist_admintoken ADD CONSTRAINT FK_CB15D477B8ED4D93 FOREIGN KEY (adminid) REFERENCES phplist_admin (id) ON DELETE CASCADE');
-        }
         $this->addSql('ALTER TABLE phplist_config CHANGE item item VARCHAR(35) NOT NULL');
 
         // linktrack: `messageid` is the unnamed unique (messageid, userid, url) index of old installs
@@ -109,7 +96,6 @@ final class Version20260827065637 extends AbstractPrefixedMigration
         $this->addSql('CREATE UNIQUE INDEX loginname ON phplist_admin (loginname)');
         $this->addSql('CREATE INDEX phplist_admin_loginnameidx ON phplist_admin (loginname)');
         $this->addSql('ALTER TABLE phplist_adminattribute CHANGE name name VARCHAR(255) DEFAULT NULL');
-        $this->addSql('ALTER TABLE phplist_admintoken CHANGE adminid adminid INT DEFAULT NULL');
         $this->addSql('ALTER TABLE phplist_config CHANGE item item VARCHAR(35) DEFAULT \'\' NOT NULL');
         $this->addSql('DROP INDEX phplist_linktrack_latestclickindex ON phplist_linktrack');
         $this->addSql('DROP INDEX phplist_linktrack_miduidurlindex ON phplist_linktrack');
