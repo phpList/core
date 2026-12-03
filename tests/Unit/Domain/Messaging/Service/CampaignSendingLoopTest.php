@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PhpList\Core\Tests\Unit\Domain\Messaging\Service;
 
+use Doctrine\ORM\EntityManagerInterface;
 use PhpList\Core\Domain\Messaging\Exception\MessageCacheMissingException;
 use PhpList\Core\Domain\Messaging\Model\Dto\DomainThrottleResult;
 use PhpList\Core\Domain\Messaging\Model\Dto\MessagePrecacheDto;
@@ -28,6 +29,7 @@ class CampaignSendingLoopTest extends TestCase
     private DomainRateLimiter|MockObject $domainRateLimiter;
     private CacheInterface|MockObject $cache;
     private CampaignEmailSender|MockObject $emailSender;
+    private EntityManagerInterface|MockObject $entityManager;
     private CampaignSendingLoop $loop;
     private Message|MockObject $campaign;
 
@@ -38,6 +40,7 @@ class CampaignSendingLoopTest extends TestCase
         $this->domainRateLimiter = $this->createMock(DomainRateLimiter::class);
         $this->cache = $this->createMock(CacheInterface::class);
         $this->emailSender = $this->createMock(CampaignEmailSender::class);
+        $this->entityManager = $this->createMock(EntityManagerInterface::class);
 
         $this->loop = new CampaignSendingLoop(
             $this->userMessageRepository,
@@ -46,6 +49,7 @@ class CampaignSendingLoopTest extends TestCase
             $this->cache,
             $this->emailSender,
             $this->createMock(LoggerInterface::class),
+            $this->entityManager,
         );
 
         $this->campaign = $this->createMock(Message::class);
@@ -72,6 +76,30 @@ class CampaignSendingLoopTest extends TestCase
         $stoppedEarly = $this->loop->run($this->campaign, [$subscriber], 'cache-key');
 
         $this->assertFalse($stoppedEarly);
+    }
+
+    public function testRunStopsTrackingEachRecipientOnceItHasBeenSent(): void
+    {
+        $this->timeLimiter->method('shouldStop')->willReturn(false);
+        $this->domainRateLimiter->method('attemptSend')
+            ->willReturn(new DomainThrottleResult(allowed: true, domain: null));
+        $this->cache->method('get')->willReturn(new MessagePrecacheDto());
+        $this->userMessageRepository->method('findByUserAndMessage')->willReturn(null);
+
+        $subscriber = $this->createMock(Subscriber::class);
+        $subscriber->method('getEmail')->willReturn('test@example.com');
+
+        $detached = [];
+        $this->entityManager->expects($this->exactly(2))
+            ->method('detach')
+            ->willReturnCallback(function (object $entity) use (&$detached): void {
+                $detached[] = $entity;
+            });
+
+        $this->loop->run($this->campaign, [$subscriber], 'cache-key');
+
+        $this->assertSame($subscriber, $detached[0]);
+        $this->assertInstanceOf(UserMessage::class, $detached[1]);
     }
 
     public function testRunStopsEarlyWhenTimeLimitReached(): void

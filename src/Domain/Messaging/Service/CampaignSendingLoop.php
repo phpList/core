@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PhpList\Core\Domain\Messaging\Service;
 
+use Doctrine\ORM\EntityManagerInterface;
 use PhpList\Core\Domain\Messaging\Exception\MessageCacheMissingException;
 use PhpList\Core\Domain\Messaging\Model\Dto\MessagePrecacheDto;
 use PhpList\Core\Domain\Messaging\Model\Message;
@@ -26,6 +27,7 @@ class CampaignSendingLoop
         private readonly CacheInterface $cache,
         private readonly CampaignEmailSender $emailSender,
         private readonly LoggerInterface $logger,
+        private readonly EntityManagerInterface $entityManager,
     ) {
     }
 
@@ -105,6 +107,7 @@ class CampaignSendingLoop
                     'subscriber_id' => $subscriber->getId(),
                 ]);
                 $this->emailSender->handleInvalidEmail($userMessage, $subscriber, $campaign);
+                $this->release($subscriber, $userMessage);
                 continue;
             }
 
@@ -114,6 +117,7 @@ class CampaignSendingLoop
                 'subscriber_id' => $subscriber->getId(),
             ]);
             $this->emailSender->send($campaign, $subscriber, $userMessage, $messagePrecacheDto);
+            $this->release($subscriber, $userMessage);
         }
 
         $this->logger->info('Campaign send loop finished', [
@@ -127,5 +131,17 @@ class CampaignSendingLoop
         ]);
 
         return $stoppedEarly;
+    }
+
+    /**
+     * Stops the entity manager tracking a recipient once it has been handled. Otherwise every subscriber and
+     * UserMessage stays in the identity map and unit of work until the campaign finishes, so memory grows
+     * linearly with the recipient count and a large campaign exhausts the PHP memory limit.
+     */
+    private function release(object ...$entities): void
+    {
+        foreach ($entities as $entity) {
+            $this->entityManager->detach($entity);
+        }
     }
 }
