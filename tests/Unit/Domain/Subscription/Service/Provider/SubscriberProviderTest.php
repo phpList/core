@@ -169,4 +169,43 @@ class SubscriberProviderTest extends TestCase
         $this->assertCount(1, $result);
         $this->assertSame($subscriber1, $result[0]);
     }
+
+    public function testGetSubscriberIdsForMessageOrListsDeduplicatesByEmailAndAppliesExcludeLists(): void
+    {
+        $message = $this->createMock(Message::class);
+        $data = $this->createMock(CampaignProcessorMessageInterface::class);
+        $data->method('getListIds')->willReturn([1, 2]);
+
+        $this->subscriberRepository
+            ->method('getSendableSubscriberIdentitiesBySubscribedListId')
+            ->willReturnMap([
+                [1, [['id' => 10, 'email' => 'a@example.com'], ['id' => 11, 'email' => 'b@example.com']]],
+                [2, [['id' => 10, 'email' => 'a@example.com'], ['id' => 12, 'email' => 'c@example.com']]],
+            ]);
+        $this->subscriberRepository
+            ->expects($this->once())
+            ->method('getEmailsBySubscribedListIds')
+            ->with([9])
+            ->willReturn(['b@example.com']);
+        $this->subscriberRepository->expects($this->never())->method('getSendableSubscribersBySubscribedListId');
+
+        $ids = $this->subscriberProvider->getSubscriberIdsForMessageOrLists($data, $message, [9]);
+
+        $this->assertSame([10, 12], $ids);
+    }
+
+    public function testGetSubscriberIdsForMessageOrListsUsesTheCampaignListsWhenTheMessageHasNone(): void
+    {
+        $message = $this->createMock(Message::class);
+        $data = $this->createMock(CampaignProcessorMessageInterface::class);
+        $data->method('getListIds')->willReturn([]);
+        $this->subscriberListRepository->method('getListIdsByMessage')->with($message)->willReturn([5]);
+
+        $this->subscriberRepository
+            ->method('getSendableSubscriberIdentitiesBySubscribedListId')
+            ->with(5)
+            ->willReturn([['id' => 20, 'email' => 'x@example.com']]);
+
+        $this->assertSame([20], $this->subscriberProvider->getSubscriberIdsForMessageOrLists($data, $message));
+    }
 }

@@ -52,6 +52,46 @@ class SubscriberProvider
     }
 
     /**
+     * Same recipients and order as getSubscribersForMessageOrLists(), but only their ids, resolved from plain
+     * rows. Callers hydrate the subscribers in small batches, so memory stays flat however large the campaign.
+     *
+     * @param int[] $excludeListIds
+     * @return int[]
+     */
+    public function getSubscriberIdsForMessageOrLists(
+        CampaignProcessorMessageInterface $data,
+        Message $campaign,
+        array $excludeListIds = [],
+    ): array {
+        if ($data instanceof TestCampaignProcessorMessage) {
+            return array_map(
+                static fn(Subscriber $subscriber): int => $subscriber->getId(),
+                $this->subscriberRepository->getByEmails($data->getSubscriberEmails())
+            );
+        }
+
+        if (count($data->getListIds()) > 0) {
+            $listIds = $data->getListIds();
+        } else {
+            $listIds = $this->subscriberListRepository->getListIdsByMessage($campaign);
+        }
+
+        // keyed by email, so a subscriber on several lists is sent once
+        $idsByEmail = [];
+        foreach ($listIds as $listId) {
+            foreach ($this->subscriberRepository->getSendableSubscriberIdentitiesBySubscribedListId($listId) as $row) {
+                $idsByEmail[$row['email']] = $row['id'];
+            }
+        }
+
+        foreach ($this->subscriberRepository->getEmailsBySubscribedListIds($excludeListIds) as $email) {
+            unset($idsByEmail[$email]);
+        }
+
+        return array_values($idsByEmail);
+    }
+
+    /**
      * Resolves the campaign's sendable recipients by list membership (confirmed, not disabled),
      * before any list-based exclusion is applied. Used to determine which excluded subscribers
      * are actually campaign recipients, so exclusion records aren't created for non-recipients.

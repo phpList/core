@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace PhpList\Core\Domain\Messaging\Service;
 
 use Doctrine\ORM\EntityManagerInterface;
+use Generator;
 use PhpList\Core\Domain\Messaging\Exception\MessageCacheMissingException;
 use PhpList\Core\Domain\Messaging\Model\Dto\MessagePrecacheDto;
 use PhpList\Core\Domain\Messaging\Model\Message;
 use PhpList\Core\Domain\Messaging\Model\Message\UserMessageStatus;
 use PhpList\Core\Domain\Messaging\Model\UserMessage;
 use PhpList\Core\Domain\Messaging\Repository\UserMessageRepository;
+use PhpList\Core\Domain\Subscription\Model\Subscriber;
+use PhpList\Core\Domain\Subscription\Repository\SubscriberRepository;
 use Psr\Log\LoggerInterface;
 use Psr\SimpleCache\CacheInterface;
 
@@ -20,6 +23,8 @@ use Psr\SimpleCache\CacheInterface;
  */
 class CampaignSendingLoop
 {
+    private const BATCH_SIZE = 200;
+
     public function __construct(
         private readonly UserMessageRepository $userMessageRepository,
         private readonly MaxProcessTimeLimiter $timeLimiter,
@@ -28,19 +33,21 @@ class CampaignSendingLoop
         private readonly CampaignEmailSender $emailSender,
         private readonly LoggerInterface $logger,
         private readonly EntityManagerInterface $entityManager,
+        private readonly SubscriberRepository $subscriberRepository,
     ) {
     }
 
     /**
-     * @return bool whether processing stopped before exhausting $subscribers (time limit or domain throttle hit)
+     * @param int[] $subscriberIds recipients, hydrated in batches so memory does not grow with the campaign size
+     * @return bool whether processing stopped before exhausting the recipients (time limit or domain throttle hit)
      * @throws MessageCacheMissingException if the precached message content has expired from cache
      */
-    public function run(Message $campaign, array $subscribers, string $cacheKey): bool
+    public function run(Message $campaign, array $subscriberIds, string $cacheKey): bool
     {
         $this->timeLimiter->start();
         $stoppedEarly = false;
 
-        $total = count($subscribers);
+        $total = count($subscriberIds);
         $sentAttempted = 0;
         $skippedAlreadyProcessed = 0;
         $throttled = 0;
@@ -51,7 +58,7 @@ class CampaignSendingLoop
             'recipient_count' => $total,
         ]);
 
-        foreach ($subscribers as $index => $subscriber) {
+        foreach ($this->subscribersInBatches($subscriberIds) as $index => $subscriber) {
             if ($this->timeLimiter->shouldStop()) {
                 $stoppedEarly = true;
                 $this->logger->info('Campaign send loop stopping: time limit reached', [
@@ -142,6 +149,27 @@ class CampaignSendingLoop
     {
         foreach ($entities as $entity) {
             $this->entityManager->detach($entity);
+        }
+    }
+
+    /**
+     * Loads the recipients a batch at a time. Yields each subscriber under its position in $subscriberIds, so the
+     * progress logged by the caller is unchanged; ids that no longer resolve (subscriber deleted meanwhile) are skipped.
+     *
+     * @param int[] $subscriberIds
+     * @return Generator<int, Subscriber>
+     */
+    private function subscribersInBatches(array $subscriberIds): Generator
+    {
+        $offset = 0;
+        foreach (array_chunk($subscriberIds, self::BATCH_SIZE) as $batchIds) {
+            $subscribers = $this->subscriberRepository->findByIds($batchIds);
+            foreach ($batchIds as $position => $id) {
+                if (isset($subscribers[$id])) {
+                    yield $offset + $position => $subscribers[$id];
+                }
+            }
+            $offset += count($batchIds);
         }
     }
 }
