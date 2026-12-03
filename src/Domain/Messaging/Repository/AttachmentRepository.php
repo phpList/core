@@ -26,7 +26,7 @@ class AttachmentRepository extends AbstractRepository implements PaginatableRepo
             ->innerJoin(
                 MessageAttachment::class,
                 'ma',
-                'WITH',
+                'ON',
                 'ma.attachmentId = a.id'
             )
             ->where('ma.messageId = :messageId')

@@ -253,7 +253,7 @@ class UserMessageBounceRepository extends AbstractRepository implements
             ->createQueryBuilder()
             ->select('umb', 'bounce')
             ->from(UserMessageBounce::class, 'umb')
-            ->innerJoin(Bounce::class, 'bounce', 'WITH', 'bounce.id = umb.bounce')
+            ->innerJoin(Bounce::class, 'bounce', 'ON', 'bounce.id = umb.bounce')
             ->where('umb.id > :id')
             ->setParameter('id', $fromId)
             ->orderBy('umb.id', 'ASC')
@@ -278,13 +278,13 @@ class UserMessageBounceRepository extends AbstractRepository implements
             ->leftJoin(
                 join: UserMessageBounce::class,
                 alias: 'umb',
-                conditionType: 'WITH',
+                conditionType: 'ON',
                 condition: 'umb.messageId = IDENTITY(um.message) AND umb.userId = IDENTITY(um.user)'
             )
             ->leftJoin(
                 join: Bounce::class,
                 alias: 'b',
-                conditionType: 'WITH',
+                conditionType: 'ON',
                 condition: 'b.id = umb.bounceId'
             )
             ->where('um.user = :userId')
