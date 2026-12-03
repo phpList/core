@@ -92,7 +92,8 @@ class CampaignSendingLoopTest extends TestCase
 
         $this->emailSender->expects($this->once())
             ->method('send')
-            ->with($this->campaign, $subscriber, $this->isInstanceOf(UserMessage::class), $precached);
+            ->with($this->campaign, $subscriber, $this->isInstanceOf(UserMessage::class), $precached)
+            ->willReturn(true);
 
         $stoppedEarly = $this->loop->run($this->campaign, $this->recipientIds($subscriber), 'cache-key');
 
@@ -139,21 +140,43 @@ class CampaignSendingLoopTest extends TestCase
                 $subscribers = [];
                 foreach ($batch as $id) {
                     if ($id === 7) {
-                        continue; // deleted since the recipient list was resolved
+                        // deleted since the recipient list was resolved
+                        continue;
                     }
                     $subscriber = $this->createMock(Subscriber::class);
                     $subscriber->method('getId')->willReturn($id);
-                    $subscriber->method('getEmail')->willReturn("s$id@example.com");
+                    $subscriber->method('getEmail')->willReturn('s' . $id . '@example.com');
                     $subscribers[$id] = $subscriber;
                 }
 
                 return $subscribers;
             });
 
-        $this->emailSender->expects($this->exactly(449))->method('send');
+        $this->emailSender->expects($this->exactly(449))->method('send')->willReturn(true);
 
         $this->assertFalse($this->loop->run($this->campaign, $ids, 'cache-key'));
         $this->assertSame([200, 200, 50], $batches);
+    }
+
+    public function testRunReportsStoppedEarlyWhenASendFailedSoTheCampaignIsRequeued(): void
+    {
+        $this->timeLimiter->method('shouldStop')->willReturn(false);
+        $this->domainRateLimiter->method('attemptSend')
+            ->willReturn(new DomainThrottleResult(allowed: true, domain: null));
+        $this->cache->method('get')->willReturn(new MessagePrecacheDto());
+        $this->userMessageRepository->method('findByUserAndMessage')->willReturn(null);
+
+        $ok = $this->createMock(Subscriber::class);
+        $ok->method('getEmail')->willReturn('ok@example.com');
+        $failing = $this->createMock(Subscriber::class);
+        $failing->method('getEmail')->willReturn('failing@example.com');
+
+        $this->emailSender->expects($this->exactly(2))
+            ->method('send')
+            ->willReturnOnConsecutiveCalls(true, false);
+
+        // the failed recipient does not stop the others, but the campaign is not finished
+        $this->assertTrue($this->loop->run($this->campaign, $this->recipientIds($ok, $failing), 'cache-key'));
     }
 
     public function testRunStopsEarlyWhenTimeLimitReached(): void

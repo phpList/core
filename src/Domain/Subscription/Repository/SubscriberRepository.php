@@ -306,21 +306,17 @@ class SubscriberRepository extends AbstractRepository implements PaginatableRepo
 
     private function applyTimeFilter(SubscriberFilter $filter, QueryBuilder $queryBuilder): void
     {
-        if ($filter->getCreatedDateFrom() !== null) {
-            $queryBuilder->andWhere('subscriber.createdAt > :createdAtFrom')
-                ->setParameter('createdAtFrom', $filter->getCreatedDateFrom());
-        }
-        if ($filter->getCreatedDateTo() !== null) {
-            $queryBuilder->andWhere('subscriber.createdAt < :createdAtTo')
-                ->setParameter('createdAtTo', $filter->getCreatedDateTo());
-        }
-        if ($filter->getUpdatedDateFrom() !== null) {
-            $queryBuilder->andWhere('subscriber.updatedAt > :updatedAtFrom')
-                ->setParameter('updatedAtFrom', $filter->getUpdatedDateFrom());
-        }
-        if ($filter->getUpdatedDateTo() !== null) {
-            $queryBuilder->andWhere('subscriber.updatedAt < :updatedAtTo')
-                ->setParameter('updatedAtTo', $filter->getUpdatedDateTo());
+        $bounds = [
+            ['subscriber.createdAt > :createdAtFrom', 'createdAtFrom', $filter->getCreatedDateFrom()],
+            ['subscriber.createdAt < :createdAtTo', 'createdAtTo', $filter->getCreatedDateTo()],
+            ['subscriber.updatedAt > :updatedAtFrom', 'updatedAtFrom', $filter->getUpdatedDateFrom()],
+            ['subscriber.updatedAt < :updatedAtTo', 'updatedAtTo', $filter->getUpdatedDateTo()],
+        ];
+
+        foreach ($bounds as [$condition, $parameter, $value]) {
+            if ($value !== null) {
+                $queryBuilder->andWhere($condition)->setParameter($parameter, $value);
+            }
         }
     }
 
