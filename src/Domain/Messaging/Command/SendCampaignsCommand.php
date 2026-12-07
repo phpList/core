@@ -159,6 +159,12 @@ class SendCampaignsCommand extends Command
             $output->writeln($this->translator->trans('Sending campaign %id%', ['%id%' => $id]));
             try {
                 $this->messageBus->dispatch(new SyncCampaignProcessorMessage(messageId: $id));
+                if (!$this->reachedExpectedOutcome($id)) {
+                    ++$failed;
+                    $output->writeln(
+                        $this->translator->trans('Campaign %id% was not sent.', ['%id%' => $id])
+                    );
+                }
             } catch (Throwable $throwable) {
                 ++$failed;
                 $output->writeln($throwable->getMessage());
@@ -166,5 +172,17 @@ class SendCampaignsCommand extends Command
         }
 
         return $failed;
+    }
+
+    /**
+     * The handler returns normally when it suspends a campaign (precache failure), so the status decides:
+     * Sent is done and Submitted means it was requeued for a later run; anything else is a failure.
+     */
+    private function reachedExpectedOutcome(int $campaignId): bool
+    {
+        // re-read, as the sending loop may have detached the entity that was loaded before dispatching
+        $status = $this->messageRepository->find($campaignId)?->getMetadata()->getStatus();
+
+        return $status === MessageStatus::Sent || $status === MessageStatus::Submitted;
     }
 }

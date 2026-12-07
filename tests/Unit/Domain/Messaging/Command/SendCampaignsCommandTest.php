@@ -10,6 +10,8 @@ use PhpList\Core\Domain\Configuration\Service\Provider\ConfigProvider;
 use PhpList\Core\Domain\Messaging\Command\SendCampaignsCommand;
 use PhpList\Core\Domain\Messaging\Message\CampaignProcessor\SyncCampaignProcessorMessage;
 use PhpList\Core\Domain\Messaging\Model\Message;
+use PhpList\Core\Domain\Messaging\Model\Message\MessageMetadata;
+use PhpList\Core\Domain\Messaging\Model\Message\MessageStatus;
 use PhpList\Core\Domain\Messaging\Repository\MessageRepository;
 use PhpList\Core\Domain\Messaging\Service\MessageProcessingPreparator;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -27,11 +29,15 @@ class SendCampaignsCommandTest extends TestCase
     private MessageBusInterface&MockObject $messageBus;
     private SharedLockInterface&MockObject $lock;
     private ConfigProvider&MockObject $configProvider;
+    /** @var array<int, Message> */
+    private array $campaigns = [];
     private CommandTester $tester;
 
     protected function setUp(): void
     {
         $this->messageRepository = $this->createMock(MessageRepository::class);
+        $this->campaigns = [];
+        $this->messageRepository->method('find')->willReturnCallback(fn (int $id) => $this->campaigns[$id] ?? null);
         $this->messageBus = $this->createMock(MessageBusInterface::class);
         $this->lock = $this->createMock(SharedLockInterface::class);
         $this->configProvider = $this->createMock(ConfigProvider::class);
@@ -52,10 +58,12 @@ class SendCampaignsCommandTest extends TestCase
         ));
     }
 
-    private function campaign(int $id): Message&MockObject
+    private function campaign(int $id, MessageStatus $statusAfterRun = MessageStatus::Sent): Message&MockObject
     {
         $campaign = $this->createMock(Message::class);
         $campaign->method('getId')->willReturn($id);
+        $campaign->method('getMetadata')->willReturn(new MessageMetadata(status: $statusAfterRun));
+        $this->campaigns[$id] = $campaign;
 
         return $campaign;
     }
@@ -157,5 +165,33 @@ class SendCampaignsCommandTest extends TestCase
 
         $this->assertSame(1, $this->tester->getStatusCode());
         $this->assertStringContainsString('boom', $this->tester->getDisplay());
+    }
+
+    public function testSuspendedCampaignCountsAsFailure(): void
+    {
+        $this->lock->method('acquire')->willReturn(true);
+        $this->messageRepository->method('getByStatusAndEmbargo')
+            ->willReturn([$this->campaign(1, MessageStatus::Suspended), $this->campaign(2)]);
+        $this->messageBus->expects($this->exactly(2))->method('dispatch')
+            ->willReturnCallback(fn (SyncCampaignProcessorMessage $m) => new Envelope($m));
+
+        $this->tester->execute([]);
+
+        $this->assertSame(1, $this->tester->getStatusCode());
+        $this->assertStringContainsString('Campaign %id% was not sent.', $this->tester->getDisplay());
+        $this->assertStringContainsString('Finished, processed %count% campaigns.', $this->tester->getDisplay());
+    }
+
+    public function testRequeuedCampaignIsANormalDeferral(): void
+    {
+        $this->lock->method('acquire')->willReturn(true);
+        $this->messageRepository->method('getByStatusAndEmbargo')
+            ->willReturn([$this->campaign(1, MessageStatus::Submitted)]);
+        $this->messageBus->method('dispatch')
+            ->willReturnCallback(fn (SyncCampaignProcessorMessage $m) => new Envelope($m));
+
+        $this->tester->execute([]);
+
+        $this->assertSame(0, $this->tester->getStatusCode());
     }
 }
