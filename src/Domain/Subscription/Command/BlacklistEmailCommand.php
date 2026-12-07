@@ -97,7 +97,9 @@ class BlacklistEmailCommand extends Command
 
     private function blacklist(?Subscriber $subscriber, string $address, ?DateTime $date): void
     {
-        if ($this->blacklistManager->isEmailBlacklisted($address)) {
+        // flagged subscriber, or an address that only has a blacklist row (e.g. not a subscriber)
+        $existingEntry = $this->blacklistManager->getBlacklistInfo($address);
+        if ($existingEntry !== null || $this->blacklistManager->isEmailBlacklisted($address)) {
             // legacy does this anyway, just to be sure
             $subscriber?->setBlacklisted(true);
             $this->entityManager->flush();

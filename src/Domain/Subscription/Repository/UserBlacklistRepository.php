@@ -9,7 +9,6 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping\ClassMetadata;
 use PhpList\Core\Domain\Common\Repository\AbstractRepository;
 use PhpList\Core\Domain\Subscription\Model\UserBlacklist;
-use PhpList\Core\Domain\Subscription\Model\UserBlacklistData;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 class UserBlacklistRepository extends AbstractRepository
@@ -24,16 +23,7 @@ class UserBlacklistRepository extends AbstractRepository
 
     public function findBlacklistInfoByEmail(string $email): ?UserBlacklist
     {
-        $queryBuilder = $this->getEntityManager()->createQueryBuilder();
-
-        $queryBuilder->select('ub.email, ub.added, ubd.data AS reason')
-            ->from(UserBlacklist::class, 'ub')
-            ->innerJoin(UserBlacklistData::class, 'ubd', 'ON', 'ub.email = ubd.email')
-            ->where('ub.email = :email')
-            ->setParameter('email', $email)
-            ->setMaxResults(1);
-
-        return $queryBuilder->getQuery()->getOneOrNullResult();
+        return $this->findOneByEmail($email);
     }
 
     public function findOneByEmail(string $email): ?UserBlacklist

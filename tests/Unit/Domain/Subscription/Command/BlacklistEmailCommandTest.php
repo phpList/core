@@ -122,6 +122,20 @@ class BlacklistEmailCommandTest extends TestCase
         $this->assertStringContainsString('OK a@example.com', $this->tester->getDisplay());
     }
 
+    public function testExistingBlacklistRowOfUnknownSubscriberIsNotAddedAgain(): void
+    {
+        $this->subscribers->method('findOneByEmail')->willReturn(null);
+        $this->manager->method('isEmailBlacklisted')->willReturn(false);
+        $this->manager->method('getBlacklistInfo')->willReturn($this->createMock(UserBlacklist::class));
+        $this->service->expects($this->never())->method('blacklist');
+        $this->manager->expects($this->never())->method('addEmailToBlacklist');
+
+        $this->tester->execute(['--email' => 'x@example.com']);
+
+        $this->assertSame(0, $this->tester->getStatusCode());
+        $this->assertStringContainsString('OK x@example.com', $this->tester->getDisplay());
+    }
+
     public function testDateIsAppliedToBlacklistEntry(): void
     {
         $this->subscribers->method('findOneByEmail')->willReturn(null);
@@ -129,7 +143,9 @@ class BlacklistEmailCommandTest extends TestCase
         $entry = $this->createMock(UserBlacklist::class);
         $entry->expects($this->once())->method('setAdded')
             ->with($this->callback(fn (\DateTime $d) => $d->format('Y-m-d') === '2024-02-03'));
-        $this->manager->method('getBlacklistInfo')->with('b@example.com')->willReturn($entry);
+        // first lookup: no existing row; second lookup (after adding): the new row
+        $this->manager->method('getBlacklistInfo')->with('b@example.com')
+            ->willReturnOnConsecutiveCalls(null, $entry);
 
         $this->tester->execute(['--email' => 'b@example.com', '--date' => '2024-02-03']);
 
