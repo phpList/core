@@ -20,8 +20,11 @@ bin/console messenger:consume scheduler_default
 
 Values are relative interval strings (`"5 minutes"`, `"1 day"`); an empty value disables that entry.
 
-Overlapping runs are prevented: the schedule is locked, and `phplist:process-queue` /
-`phplist:bounces:process` keep their own locks, so a slow run makes the next one exit instead of piling up.
+Overlapping runs are prevented: the schedule is locked, so scheduler-triggered runs never overlap. In addition,
+`phplist:process-queue` and `phplist:bounces:process` keep their own locks, so a slow run (including one started
+from cron or by hand) makes the next one exit instead of piling up. `phplist:update-tlds` and
+`phplist:clean-up-old-session-tokens` have no command-level lock, so they are only protected against overlap
+when run through the scheduler.
 
 ## Alternative: system crontab
 
@@ -34,4 +37,4 @@ On hosts where a long-running worker is not possible, disable the scheduler and 
 30 4 * * * php /path/to/bin/console phplist:clean-up-old-session-tokens
 ```
 
-Running both is harmless because of the locks, but pointless.
+Running both is harmless for the queue and bounce commands because of their locks, but pointless.
