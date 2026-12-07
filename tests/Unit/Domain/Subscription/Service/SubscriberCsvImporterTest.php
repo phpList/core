@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace PhpList\Core\Tests\Unit\Domain\Subscription\Service;
 
 use Doctrine\ORM\EntityManagerInterface;
+use PhpList\Core\Domain\Subscription\Exception\SubscriptionCreationException;
 use PhpList\Core\Domain\Subscription\Model\Dto\ChangeSetDto;
 use PhpList\Core\Domain\Subscription\Model\Dto\ImportSubscriberDto;
 use PhpList\Core\Domain\Subscription\Model\Dto\SubscriberImportOptions;
@@ -545,6 +546,37 @@ class SubscriberCsvImporterTest extends TestCase
         );
 
         $this->assertSame(1, $result['blacklisted']);
+
+        unlink($tempFile);
+    }
+
+    public function testImportCountsUnknownListAsOperationalFailureNotInvalidEmail(): void
+    {
+        $tempFile = tempnam(sys_get_temp_dir(), 'csv_test_unknown_list');
+        file_put_contents($tempFile, "email,confirmed,html_email,blacklisted,disabled\nnew@example.com,1,1,0,0\n");
+
+        $uploadedFile = $this->createMock(UploadedFile::class);
+        $uploadedFile->method('getRealPath')->willReturn($tempFile);
+
+        $this->subscriberRepositoryMock->method('findOneByEmail')->willReturn(null);
+        $dto = new ImportSubscriberDto(email: 'new@example.com', confirmed: true, htmlEmail: true, disabled: false);
+        $this->csvImporterMock->method('parseAndValidate')->willReturn(['valid' => [$dto], 'errors' => []]);
+
+        $created = $this->createMock(Subscriber::class);
+        $created->method('getEmail')->willReturn('new@example.com');
+        $this->subscriberManagerMock->method('createFromImport')->willReturn($created);
+        $this->subscriptionManagerMock->method('addSubscriberToAList')
+            ->willThrowException(new SubscriptionCreationException('Subscriber list not found.', 404));
+
+        $result = $this->subject->importFromCsv(
+            $uploadedFile,
+            new SubscriberImportOptions(updateExisting: false, listIds: [99])
+        );
+
+        $this->assertSame(1, $result['failed']);
+        $this->assertSame(1, $result['skipped']);
+        $this->assertSame(0, $result['invalid_email']);
+        $this->assertCount(1, $result['errors']);
 
         unlink($tempFile);
     }

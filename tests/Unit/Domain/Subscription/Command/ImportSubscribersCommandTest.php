@@ -45,7 +45,7 @@ class ImportSubscribersCommandTest extends TestCase
     private function stats(array $override = []): array
     {
         return $override + ['created' => 1, 'updated' => 0, 'skipped' => 0, 'blacklisted' => 0,
-            'invalid_email' => 0, 'errors' => []];
+            'invalid_email' => 0, 'failed' => 0, 'errors' => []];
     }
 
     public function testMissingFileIsInvalid(): void
@@ -116,6 +116,28 @@ class ImportSubscribersCommandTest extends TestCase
 
         $this->assertSame(0, $this->tester->getStatusCode());
         $this->assertStringContainsString('Created: 1', $this->tester->getDisplay());
+    }
+
+    public function testOperationalFailureReturnsFailure(): void
+    {
+        $this->importer->method('importFromCsv')
+            ->willReturn($this->stats(['created' => 0, 'skipped' => 1, 'failed' => 1, 'errors' => ['boom']]));
+
+        $this->tester->execute(['--file' => $this->csv, '--list' => '99']);
+
+        $this->assertSame(1, $this->tester->getStatusCode());
+        $this->assertStringContainsString('boom', $this->tester->getDisplay());
+        $this->assertStringContainsString('failed: 1', $this->tester->getDisplay());
+    }
+
+    public function testInvalidEmailSkipsStillSucceed(): void
+    {
+        $this->importer->method('importFromCsv')
+            ->willReturn($this->stats(['skipped' => 2, 'invalid_email' => 2, 'errors' => ['Invalid email: x']]));
+
+        $this->tester->execute(['--file' => $this->csv, '--list' => '1']);
+
+        $this->assertSame(0, $this->tester->getStatusCode());
     }
 
     public function testFlagsAndAdminArePassedAndErrorsPrinted(): void

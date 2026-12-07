@@ -52,7 +52,7 @@ class SubscriberCsvImporter
 
     /**
      * Import subscribers from a CSV file.
-     * @return array Import statistics
+     * @return array Import statistics: created, updated, skipped, blacklisted, invalid_email, failed, errors
      * @throws CouldNotReadUploadedFileException
      */
     public function importFromCsv(
@@ -66,6 +66,8 @@ class SubscriberCsvImporter
             'skipped' => 0,
             'blacklisted' => 0,
             'invalid_email' => 0,
+            // operational failures (e.g. an unknown list, a database error), as opposed to rows skipped as bad data
+            'failed' => 0,
             'errors' => [],
         ];
 
@@ -102,6 +104,7 @@ class SubscriberCsvImporter
                         ['%email%' => $dto->email, '%error%' => $e->getMessage()]
                     );
                     $stats['skipped']++;
+                    $stats['failed']++;
                 }
             }
 
@@ -114,6 +117,7 @@ class SubscriberCsvImporter
                 'General import error: %error%',
                 ['%error%' => $e->getMessage()]
             );
+            $stats['failed']++;
         }
 
         return $stats;

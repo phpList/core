@@ -86,16 +86,18 @@ class ImportSubscribersCommand extends Command
             $output->writeln($error);
         }
         $output->writeln($this->translator->trans(
-            'Created: %created%, updated: %updated%, skipped: %skipped%, blacklisted: %blacklisted%',
+            'Created: %created%, updated: %updated%, skipped: %skipped%, blacklisted: %blacklisted%, failed: %failed%',
             [
                 '%created%' => $stats['created'],
                 '%updated%' => $stats['updated'],
                 '%skipped%' => $stats['skipped'],
                 '%blacklisted%' => $stats['blacklisted'],
+                '%failed%' => $stats['failed'] ?? 0,
             ]
         ));
 
-        return Command::SUCCESS;
+        // skipped rows (invalid emails, conflicts) are data problems; only operational failures fail the command
+        return ($stats['failed'] ?? 0) > 0 ? Command::FAILURE : Command::SUCCESS;
     }
 
     /** @return int[]|null unique list ids, or null when the option is empty or any value is not a positive id */
