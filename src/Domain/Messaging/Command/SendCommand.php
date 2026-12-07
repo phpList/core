@@ -20,7 +20,8 @@ use Throwable;
  * Equivalent of phplist3's `phplist -p send -s subject -l list [-f from] < message`:
  * creates a campaign from stdin, attaches it to the lists and queues it.
  *
- * Deviations from phplist3: unknown lists are an error (legacy silently skipped them), and the
+ * Deviations from phplist3: --list is repeated (-l 1 -l News) instead of space separated, so list names may
+ * contain spaces; unknown lists are an error (legacy silently skipped them), and the
  * campaign owner is --admin or else the first administrator (legacy had no owner on the CLI).
  */
 #[AsCommand(
@@ -51,7 +52,7 @@ class SendCommand extends Command
         $subject = trim((string) $input->getOption('subject'));
         $lists = array_values(
             array_filter(
-                array_map('trim', explode(' ', implode(' ', (array) $input->getOption('list')))),
+                array_map('trim', array_map('strval', (array) $input->getOption('list'))),
                 static fn (string $list): bool => $list !== ''
             )
         );

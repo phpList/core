@@ -70,6 +70,20 @@ class SendCommandTest extends TestCase
         $this->assertStringContainsString('id 7', $this->tester->getDisplay());
     }
 
+    public function testListNamesWithSpacesAreNotSplit(): void
+    {
+        $campaign = $this->createMock(Message::class);
+        $campaign->method('getId')->willReturn(8);
+        $this->creator->expects($this->once())->method('create')
+            ->with('Hi', "body\n", ['Weekly News', '2'], null, null)
+            ->willReturn($campaign);
+
+        $this->tester->setInputs(['body']);
+        $this->tester->execute(['--subject' => 'Hi', '--list' => [' Weekly News ', '2', '  ']]);
+
+        $this->assertSame(0, $this->tester->getStatusCode());
+    }
+
     public function testUnknownListFails(): void
     {
         $this->creator->method('create')->willThrowException(new InvalidArgumentException('List "x" not found.'));
