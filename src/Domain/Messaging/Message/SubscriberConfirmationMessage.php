@@ -12,7 +12,7 @@ class SubscriberConfirmationMessage
     private string $email;
     private string $uniqueId;
     private bool $htmlEmail;
-    private ?string $locale;
+    private ?string $locale = null;
 
     public function __construct(
         string $email,
