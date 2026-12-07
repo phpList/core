@@ -1,15 +1,15 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
   <file source-language="en" target-language="de" datatype="plaintext" original="file.ext">
     <header>
-      <tool tool-id="symfony" tool-name="Symfony"/>
+      <tool tool-id="symfony" tool-name="Symfony" />
     </header>
     <body>
-      <trans-unit id="subscriber_confirmation_0">
+      <trans-unit id="WLCF_fc" resname="Please confirm your subscription">
         <source>Please confirm your subscription</source>
         <target>Bitte bestätigen Sie Ihr Abonnement</target>
       </trans-unit>
-      <trans-unit id="subscriber_confirmation_1">
+      <trans-unit id="0U1c2fB" resname="Thank you for subscribing!&#10;&#10;Please confirm your subscription by clicking the link below:&#10;&#10;%confirmation_link%&#10;&#10;If you did not request this subscription, please ignore this email.">
         <source>Thank you for subscribing!
 
 Please confirm your subscription by clicking the link below:
@@ -25,15 +25,15 @@ Bitte bestätigen Sie Ihr Abonnement, indem Sie auf den folgenden Link klicken:
 
 Wenn Sie dieses Abonnement nicht angefordert haben, ignorieren Sie diese E-Mail bitte.</target>
       </trans-unit>
-      <trans-unit id="subscriber_confirmation_2">
+      <trans-unit id="sEa2G6h" resname="&lt;p&gt;Thank you for subscribing!&lt;/p&gt;&lt;p&gt;Please confirm your subscription by clicking the link below:&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;%confirmation_link%&quot;&gt;Confirm Subscription&lt;/a&gt;&lt;/p&gt;&lt;p&gt;If you did not request this subscription, please ignore this email.&lt;/p&gt;">
         <source>&lt;p&gt;Thank you for subscribing!&lt;/p&gt;&lt;p&gt;Please confirm your subscription by clicking the link below:&lt;/p&gt;&lt;p&gt;&lt;a href="%confirmation_link%"&gt;Confirm Subscription&lt;/a&gt;&lt;/p&gt;&lt;p&gt;If you did not request this subscription, please ignore this email.&lt;/p&gt;</source>
         <target>&lt;p&gt;Vielen Dank für Ihre Anmeldung!&lt;/p&gt;&lt;p&gt;Bitte bestätigen Sie Ihr Abonnement, indem Sie auf den folgenden Link klicken:&lt;/p&gt;&lt;p&gt;&lt;a href="%confirmation_link%"&gt;Abonnement bestätigen&lt;/a&gt;&lt;/p&gt;&lt;p&gt;Wenn Sie dieses Abonnement nicht angefordert haben, ignorieren Sie diese E-Mail bitte.&lt;/p&gt;</target>
       </trans-unit>
-      <trans-unit id="password_reset_0">
+      <trans-unit id="9r1ymx6" resname="Password Reset Request">
         <source>Password Reset Request</source>
         <target>Passwort zurücksetzen</target>
       </trans-unit>
-      <trans-unit id="password_reset_1">
+      <trans-unit id="Lnit8ht" resname="Hello,&#10;&#10;A password reset has been requested for your account.&#10;Please use the following token to reset your password:&#10;&#10;%token%&#10;&#10;If you did not request this password reset, please ignore this email.&#10;&#10;Thank you.">
         <source>Hello,
 
 A password reset has been requested for your account.
@@ -55,9 +55,959 @@ Wenn Sie das Zurücksetzen nicht angefordert haben, ignorieren Sie diese E-Mail 
 
 Vielen Dank.</target>
       </trans-unit>
-      <trans-unit id="password_reset_2">
+      <trans-unit id="bjze9yh" resname="&lt;p&gt;Password Reset Request!&lt;/p&gt;&lt;p&gt;Hello! A password reset has been requested for your account.&lt;/p&gt;&lt;p&gt;Please use the following token to reset your password:&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;%confirmation_link%&quot;&gt;Reset Password&lt;/a&gt;&lt;/p&gt;&lt;p&gt;If you did not request this password reset, please ignore this email.&lt;/p&gt;&lt;p&gt;Thank you.&lt;/p&gt;">
         <source>&lt;p&gt;Password Reset Request!&lt;/p&gt;&lt;p&gt;Hello! A password reset has been requested for your account.&lt;/p&gt;&lt;p&gt;Please use the following token to reset your password:&lt;/p&gt;&lt;p&gt;&lt;a href="%confirmation_link%"&gt;Reset Password&lt;/a&gt;&lt;/p&gt;&lt;p&gt;If you did not request this password reset, please ignore this email.&lt;/p&gt;&lt;p&gt;Thank you.&lt;/p&gt;</source>
         <target>&lt;p&gt;Anfrage zum Zurücksetzen des Passworts!&lt;/p&gt;&lt;p&gt;Hallo! Für Ihr Konto wurde das Zurücksetzen des Passworts angefordert.&lt;/p&gt;&lt;p&gt;Bitte verwenden Sie das folgende Token, um Ihr Passwort zurückzusetzen:&lt;/p&gt;&lt;p&gt;&lt;a href="%confirmation_link%"&gt;Passwort zurücksetzen&lt;/a&gt;&lt;/p&gt;&lt;p&gt;Wenn Sie das Zurücksetzen nicht angefordert haben, ignorieren Sie diese E-Mail bitte.&lt;/p&gt;&lt;p&gt;Vielen Dank.&lt;/p&gt;</target>
+      </trans-unit>
+      <trans-unit id="qNcqRWe" resname="The --batch-size option must be greater than zero.">
+        <source>The --batch-size option must be greater than zero.</source>
+        <target>Die Option --batch-size muss größer als null sein.</target>
+      </trans-unit>
+      <trans-unit id="4DPX5hz" resname="No purge provider registered for alias &quot;%alias%&quot;.">
+        <source>No purge provider registered for alias "%alias%".</source>
+        <target>Für den Alias „%alias%“ ist kein Bereinigungsdienst registriert.</target>
+      </trans-unit>
+      <trans-unit id="SeeFg9j" resname="No retention period configured for alias &quot;%alias%&quot;.">
+        <source>No retention period configured for alias "%alias%".</source>
+        <target>Für den Alias „%alias%“ ist keine Aufbewahrungsfrist konfiguriert.</target>
+      </trans-unit>
+      <trans-unit id="3IpgUDl" resname="No purge providers with a configured retention period.">
+        <source>No purge providers with a configured retention period.</source>
+        <target>Keine Bereinigungsdienste mit konfigurierter Aufbewahrungsfrist vorhanden.</target>
+      </trans-unit>
+      <trans-unit id="wgY4sqQ" resname="purging rows older than %cutoff%">
+        <source>purging rows older than %cutoff%</source>
+        <target>Einträge löschen, die älter als %cutoff% sind</target>
+      </trans-unit>
+      <trans-unit id="_Ua2Fuu" resname="%alias%: %count% row(s) older than cutoff were not found in Elasticsearch and were left in place: %ids%">
+        <source>%alias%: %count% row(s) older than cutoff were not found in Elasticsearch and were left in place: %ids%</source>
+        <target>%alias%: %count% Eintrag/Einträge älter als der Stichtag wurden in Elasticsearch nicht gefunden und daher beibehalten: %ids%</target>
+      </trans-unit>
+      <trans-unit id="Z2f8Tri" resname=", skipped %count% unconfirmed">
+        <source>, skipped %count% unconfirmed</source>
+        <target>, %count% nicht bestätigte übersprungen</target>
+      </trans-unit>
+      <trans-unit id="dRd0B0I" resname="The --last-id option requires an index alias.">
+        <source>The --last-id option requires an index alias.</source>
+        <target>Die Option --last-id erfordert einen Index-Alias.</target>
+      </trans-unit>
+      <trans-unit id="4G0gJUq" resname="No reindex provider registered for alias &quot;%alias%&quot;.">
+        <source>No reindex provider registered for alias "%alias%".</source>
+        <target>Für den Alias „%alias%“ ist kein Neuindizierungsdienst registriert.</target>
+      </trans-unit>
+      <trans-unit id="519J1jw" resname="No reindex providers registered.">
+        <source>No reindex providers registered.</source>
+        <target>Keine Neuindizierungsdienste registriert.</target>
+      </trans-unit>
+      <trans-unit id="Ud79N6s" resname="%count% rows total">
+        <source>%count% rows total</source>
+        <target>Insgesamt %count% Einträge</target>
+      </trans-unit>
+      <trans-unit id="LgW1ZxL" resname="%alias%: indexed %count% rows.">
+        <source>%alias%: indexed %count% rows.</source>
+        <target>%alias%: %count% Einträge indiziert.</target>
+      </trans-unit>
+      <trans-unit id="uD.WxkR" resname="No index definition registered for alias &quot;%alias%&quot;.">
+        <source>No index definition registered for alias "%alias%".</source>
+        <target>Für den Alias „%alias%“ ist keine Indexdefinition registriert.</target>
+      </trans-unit>
+      <trans-unit id="kJF_9K4" resname="No index definitions registered.">
+        <source>No index definitions registered.</source>
+        <target>Keine Indexdefinitionen registriert.</target>
+      </trans-unit>
+      <trans-unit id="GVw88LX" resname="Recipient email address not provided">
+        <source>Recipient email address not provided</source>
+        <target>Keine Empfänger-E-Mail-Adresse angegeben</target>
+      </trans-unit>
+      <trans-unit id="D2.Lqsd" resname="Invalid email address: %email%">
+        <source>Invalid email address: %email%</source>
+        <target>Ungültige E-Mail-Adresse: %email%</target>
+      </trans-unit>
+      <trans-unit id="EdFMPVs" resname="Sending test email synchronously to %email%">
+        <source>Sending test email synchronously to %email%</source>
+        <target>Test-E-Mail wird synchron an %email% gesendet</target>
+      </trans-unit>
+      <trans-unit id="gN95Smy" resname="Queuing test email for %email%">
+        <source>Queuing test email for %email%</source>
+        <target>Test-E-Mail für %email% wird in die Warteschlange gestellt</target>
+      </trans-unit>
+      <trans-unit id="xdfFZyT" resname="This is a test email sent from phpList Email Service.">
+        <source>This is a test email sent from phpList Email Service.</source>
+        <target>Dies ist eine Test-E-Mail, die vom phpList-E-Mail-Dienst gesendet wurde.</target>
+      </trans-unit>
+      <trans-unit id="KBuxsT3" resname="Test email sent successfully!">
+        <source>Test email sent successfully!</source>
+        <target>Test-E-Mail erfolgreich gesendet!</target>
+      </trans-unit>
+      <trans-unit id="TSql.RD" resname="Test email queued successfully! It will be sent asynchronously.">
+        <source>Test email queued successfully! It will be sent asynchronously.</source>
+        <target>Test-E-Mail erfolgreich in die Warteschlange gestellt. Sie wird asynchron versendet.</target>
+      </trans-unit>
+      <trans-unit id="n5tVPBw" resname="Failed to send test email: %error%">
+        <source>Failed to send test email: %error%</source>
+        <target>Test-E-Mail konnte nicht gesendet werden: %error%</target>
+      </trans-unit>
+      <trans-unit id="lqzHUMW" resname="PHP IMAP extension not available. Falling back to Webklex IMAP.">
+        <source>PHP IMAP extension not available. Falling back to Webklex IMAP.</source>
+        <target>Die PHP-IMAP-Erweiterung ist nicht verfügbar. Es wird stattdessen Webklex IMAP verwendet.</target>
+      </trans-unit>
+      <trans-unit id="DKZyI_i" resname="Could not apply force lock. Aborting.">
+        <source>Could not apply force lock. Aborting.</source>
+        <target>Die erzwungene Sperre konnte nicht angewendet werden. Vorgang wird abgebrochen.</target>
+      </trans-unit>
+      <trans-unit id="Upzkuvd" resname="Another bounce processing is already running. Aborting.">
+        <source>Another bounce processing is already running. Aborting.</source>
+        <target>Eine andere Verarbeitung von Rückläufern läuft bereits. Vorgang wird abgebrochen.</target>
+      </trans-unit>
+      <trans-unit id="3.sttNF" resname="Processing bounces">
+        <source>Processing bounces</source>
+        <target>Rückläufer werden verarbeitet</target>
+      </trans-unit>
+      <trans-unit id="X6FviBw" resname="Unsupported protocol: %protocol%">
+        <source>Unsupported protocol: %protocol%</source>
+        <target>Nicht unterstütztes Protokoll: %protocol%</target>
+      </trans-unit>
+      <trans-unit id="X8wRBXP" resname="Bounce processing completed.">
+        <source>Bounce processing completed.</source>
+        <target>Die Verarbeitung der Rückläufer wurde abgeschlossen.</target>
+      </trans-unit>
+      <trans-unit id="8jTUXq2" resname="Error: %message%">
+        <source>Error: %message%</source>
+        <target>Fehler: %message%</target>
+      </trans-unit>
+      <trans-unit id="w1CJUcl" resname="Usage: -s subject -l list [-f from] &lt; message">
+        <source>Usage: -s subject -l list [-f from] &lt; message</source>
+        <target>Verwendung: -s Betreff -l Liste [-f Absender] &lt; Nachricht</target>
+      </trans-unit>
+      <trans-unit id="nzkzogI" resname="The admin option must be a positive integer.">
+        <source>The admin option must be a positive integer.</source>
+        <target>Die Admin-Option muss eine positive Ganzzahl sein.</target>
+      </trans-unit>
+      <trans-unit id="oUA4MV_" resname="The message body is empty, pipe it in on stdin.">
+        <source>The message body is empty, pipe it in on stdin.</source>
+        <target>Der Nachrichtentext ist leer. Leiten Sie ihn über die Standardeingabe weiter.</target>
+      </trans-unit>
+      <trans-unit id="xcTxbw1" resname="Campaign &quot;%subject%&quot; (id %id%) was queued for lists: %lists%">
+        <source>Campaign "%subject%" (id %id%) was queued for lists: %lists%</source>
+        <target>Kampagne „%subject%“ (ID %id%) wurde für folgende Listen in die Warteschlange gestellt: %lists%</target>
+      </trans-unit>
+      <trans-unit id="DxBbtSa" resname="The system is in maintenance mode, stopping. Try again later.">
+        <source>The system is in maintenance mode, stopping. Try again later.</source>
+        <target>Das System befindet sich im Wartungsmodus. Vorgang wird beendet. Bitte versuchen Sie es später erneut.</target>
+      </trans-unit>
+      <trans-unit id="d6.zKUM" resname="Queue is already being processed by another instance.">
+        <source>Queue is already being processed by another instance.</source>
+        <target>Die Warteschlange wird bereits von einer anderen Instanz verarbeitet.</target>
+      </trans-unit>
+      <trans-unit id="hqpVq3S" resname="Processed %count% campaigns from the queue.">
+        <source>Processed %count% campaigns from the queue.</source>
+        <target>%count% Kampagnen aus der Warteschlange verarbeitet.</target>
+      </trans-unit>
+      <trans-unit id="EYhCkC1" resname="The campaign option must be a positive integer.">
+        <source>The campaign option must be a positive integer.</source>
+        <target>Die Kampagnenoption muss eine positive Ganzzahl sein.</target>
+      </trans-unit>
+      <trans-unit id="0fO3VQg" resname="Campaign %id% is not submitted or its embargo has not passed.">
+        <source>Campaign %id% is not submitted or its embargo has not passed.</source>
+        <target>Kampagne %id% wurde nicht eingereicht oder ihre Sperrfrist ist noch nicht abgelaufen.</target>
+      </trans-unit>
+      <trans-unit id="wmhqCNs" resname="Finished, processed %count% campaigns.">
+        <source>Finished, processed %count% campaigns.</source>
+        <target>Abgeschlossen: %count% Kampagnen verarbeitet.</target>
+      </trans-unit>
+      <trans-unit id="74lvOug" resname="Sending campaign %id%">
+        <source>Sending campaign %id%</source>
+        <target>Kampagne %id% wird gesendet</target>
+      </trans-unit>
+      <trans-unit id="OOvmS9q" resname="Campaign %id% was not sent.">
+        <source>Campaign %id% was not sent.</source>
+        <target>Kampagne %id% wurde nicht gesendet.</target>
+      </trans-unit>
+      <trans-unit id="aFZ8lZJ" resname="Campaign not found or not in submitted status">
+        <source>Campaign not found or not in submitted status</source>
+        <target>Kampagne nicht gefunden oder nicht im Status „eingereicht“</target>
+      </trans-unit>
+      <trans-unit id="LOFN5IE" resname="phpList system error">
+        <source>phpList system error</source>
+        <target>phpList-Systemfehler</target>
+      </trans-unit>
+      <trans-unit id="O1XuZc9" resname="Failed to send to: %email%">
+        <source>Failed to send to: %email%</source>
+        <target>Senden an %email% fehlgeschlagen</target>
+      </trans-unit>
+      <trans-unit id="0EoKgYb" resname="Error precaching campaign message: %error%">
+        <source>Error precaching campaign message: %error%</source>
+        <target>Fehler beim Vorab-Caching der Kampagnennachricht: %error%</target>
+      </trans-unit>
+      <trans-unit id="tlepYXl" resname="Bounce Regex already exists.">
+        <source>Bounce Regex already exists.</source>
+        <target>Der Rückläufer-Regulärausdruck ist bereits vorhanden.</target>
+      </trans-unit>
+      <trans-unit id="vUvc4Gg" resname="Running in test mode, not deleting messages from mailbox">
+        <source>Running in test mode, not deleting messages from mailbox</source>
+        <target>Testmodus aktiv: Nachrichten werden nicht aus dem Postfach gelöscht</target>
+      </trans-unit>
+      <trans-unit id="4aH0edp" resname="Processed messages will be deleted from the mailbox">
+        <source>Processed messages will be deleted from the mailbox</source>
+        <target>Verarbeitete Nachrichten werden aus dem Postfach gelöscht</target>
+      </trans-unit>
+      <trans-unit id="QUUakmW" resname="Fwd">
+        <source>Fwd</source>
+        <target>Weitergeleitet</target>
+      </trans-unit>
+      <trans-unit id="M3bUBur" resname="(test)">
+        <source>(test)</source>
+        <target>(Test)</target>
+      </trans-unit>
+      <trans-unit id="QZ6f3iH" resname="Reached max processing time; stopping cleanly.">
+        <source>Reached max processing time; stopping cleanly.</source>
+        <target>Maximale Verarbeitungszeit erreicht; Vorgang wird ordnungsgemäß beendet.</target>
+      </trans-unit>
+      <trans-unit id="nODxdW." resname="Location">
+        <source>Location</source>
+        <target>Standort</target>
+      </trans-unit>
+      <trans-unit id="BN4RStt" resname="This message contains attachments that can be viewed with a webbrowser">
+        <source>This message contains attachments that can be viewed with a webbrowser</source>
+        <target>Diese Nachricht enthält Anhänge, die in einem Webbrowser angezeigt werden können.</target>
+      </trans-unit>
+      <trans-unit id="VUaIUXo" resname="Insufficient memory to add attachment to campaign %campaignId% %totalSize% - %memLimit%">
+        <source>Insufficient memory to add attachment to campaign %campaignId% %totalSize% - %memLimit%</source>
+        <target>Nicht genügend Arbeitsspeicher, um den Anhang zur Kampagne %campaignId% hinzuzufügen: %totalSize% – %memLimit%</target>
+      </trans-unit>
+      <trans-unit id="nbufc0l" resname="failed to open attachment (%remoteFile%) to add to campaign %campaignId%">
+        <source>failed to open attachment (%remoteFile%) to add to campaign %campaignId%</source>
+        <target>Anhang (%remoteFile%) konnte nicht geöffnet werden, um ihn zur Kampagne %campaignId% hinzuzufügen</target>
+      </trans-unit>
+      <trans-unit id="830xPS5" resname="Error, when trying to send campaign %campaignId% the attachment (%remoteFile%) could not be copied to the repository. Check for permissions.">
+        <source>Error, when trying to send campaign %campaignId% the attachment (%remoteFile%) could not be copied to the repository. Check for permissions.</source>
+        <target>Fehler: Beim Senden der Kampagne %campaignId% konnte der Anhang (%remoteFile%) nicht in das Repository kopiert werden. Bitte überprüfen Sie die Berechtigungen.</target>
+      </trans-unit>
+      <trans-unit id="GSZJFAX" resname="Attachment %remoteFile% does not exist">
+        <source>Attachment %remoteFile% does not exist</source>
+        <target>Anhang %remoteFile% ist nicht vorhanden</target>
+      </trans-unit>
+      <trans-unit id="oiYqdjP" resname="Error, when trying to send campaign %campaignId% the attachment (%remoteFile%) could not be found in the repository.">
+        <source>Error, when trying to send campaign %campaignId% the attachment (%remoteFile%) could not be found in the repository.</source>
+        <target>Fehler: Beim Senden der Kampagne %campaignId% wurde der Anhang (%remoteFile%) im Repository nicht gefunden.</target>
+      </trans-unit>
+      <trans-unit id="87EJdbb" resname="Batch limit reached, sleeping %sleep%s to respect MAILQUEUE_BATCH_PERIOD">
+        <source>Batch limit reached, sleeping %sleep%s to respect MAILQUEUE_BATCH_PERIOD</source>
+        <target>Batch-Limit erreicht. Es wird %sleep%s gewartet, um MAILQUEUE_BATCH_PERIOD einzuhalten.</target>
+      </trans-unit>
+      <trans-unit id="AJWg1Mt" resname="Reprocessing unidentified bounces">
+        <source>Reprocessing unidentified bounces</source>
+        <target>Nicht identifizierte Rückläufer werden erneut verarbeitet</target>
+      </trans-unit>
+      <trans-unit id="yOa0KcX" resname="%total% bounces to reprocess">
+        <source>%total% bounces to reprocess</source>
+        <target>%total% Rückläufer müssen erneut verarbeitet werden</target>
+      </trans-unit>
+      <trans-unit id="NMCPXjQ" resname="%count% out of %total% processed">
+        <source>%count% out of %total% processed</source>
+        <target>%count% von %total% verarbeitet</target>
+      </trans-unit>
+      <trans-unit id="baY15B1" resname="%reparsed% bounces were re-processed and %reidentified% bounces were re-identified">
+        <source>%reparsed% bounces were re-processed and %reidentified% bounces were re-identified</source>
+        <target>%reparsed% Rückläufer wurden erneut verarbeitet und %reidentified% Rückläufer erneut identifiziert</target>
+      </trans-unit>
+      <trans-unit id="L58yNKW" resname="Connecting to %mailbox%">
+        <source>Connecting to %mailbox%</source>
+        <target>Verbindung zu %mailbox% wird hergestellt</target>
+      </trans-unit>
+      <trans-unit id="lO8d_8j" resname="Please do not interrupt this process">
+        <source>Please do not interrupt this process</source>
+        <target>Bitte unterbrechen Sie diesen Vorgang nicht</target>
+      </trans-unit>
+      <trans-unit id="eRjzQRT" resname="mbox file path must be provided with --mailbox.">
+        <source>mbox file path must be provided with --mailbox.</source>
+        <target>Der Pfad zur mbox-Datei muss mit --mailbox angegeben werden.</target>
+      </trans-unit>
+      <trans-unit id="_zsgusm" resname="Opening mbox %file%">
+        <source>Opening mbox %file%</source>
+        <target>mbox-Datei %file% wird geöffnet</target>
+      </trans-unit>
+      <trans-unit id="8KK3OV5" resname="Processing bounces based on active bounce rules">
+        <source>Processing bounces based on active bounce rules</source>
+        <target>Rückläufer werden anhand der aktiven Rückläuferregeln verarbeitet</target>
+      </trans-unit>
+      <trans-unit id="2st0oCr" resname="No active rules">
+        <source>No active rules</source>
+        <target>Keine aktiven Regeln</target>
+      </trans-unit>
+      <trans-unit id="CKtpe4r" resname="Processed %processed% out of %total% bounces for advanced bounce rules">
+        <source>Processed %processed% out of %total% bounces for advanced bounce rules</source>
+        <target>%processed% von %total% Rückläufern anhand der erweiterten Rückläuferregeln verarbeitet</target>
+      </trans-unit>
+      <trans-unit id="cZ9.Yt5" resname="%processed% bounces processed by advanced processing">
+        <source>%processed% bounces processed by advanced processing</source>
+        <target>%processed% Rückläufer durch die erweiterte Verarbeitung verarbeitet</target>
+      </trans-unit>
+      <trans-unit id="a.BhKuX" resname="%not_processed% bounces were not matched by advanced processing rules">
+        <source>%not_processed% bounces were not matched by advanced processing rules</source>
+        <target>Für %not_processed% Rückläufer wurde keine passende Regel der erweiterten Verarbeitung gefunden</target>
+      </trans-unit>
+      <trans-unit id="TNjP9Pr" resname="phplist system error">
+        <source>phplist system error</source>
+        <target>phpList-Systemfehler</target>
+      </trans-unit>
+      <trans-unit id="G3iayy1" resname="Failed to send to: %subscriber_id%">
+        <source>Failed to send to: %subscriber_id%</source>
+        <target>Senden an Abonnent %subscriber_id% fehlgeschlagen</target>
+      </trans-unit>
+      <trans-unit id="iuSOt8k" resname="Invalid email, marking unconfirmed: %subscriber_id%">
+        <source>Invalid email, marking unconfirmed: %subscriber_id%</source>
+        <target>Ungültige E-Mail-Adresse; Abonnent %subscriber_id% wird als unbestätigt markiert</target>
+      </trans-unit>
+      <trans-unit id="yndnbGk" resname="Subscriber marked unconfirmed for invalid email address">
+        <source>Subscriber marked unconfirmed for invalid email address</source>
+        <target>Abonnent wurde aufgrund einer ungültigen E-Mail-Adresse als unbestätigt markiert</target>
+      </trans-unit>
+      <trans-unit id="iCtK3p3" resname="Marked unconfirmed while sending campaign %message_id%">
+        <source>Marked unconfirmed while sending campaign %message_id%</source>
+        <target>Beim Senden der Kampagne %message_id% als unbestätigt markiert</target>
+      </trans-unit>
+      <trans-unit id="drQGt4H" resname="Giving a UUID to %count% subscribers, this may take a while">
+        <source>Giving a UUID to %count% subscribers, this may take a while</source>
+        <target>%count% Abonnenten wird eine UUID zugewiesen. Dies kann einige Zeit dauern.</target>
+      </trans-unit>
+      <trans-unit id="1TtR0oy" resname="Giving a UUID to %count% campaigns">
+        <source>Giving a UUID to %count% campaigns</source>
+        <target>%count% Kampagnen wird eine UUID zugewiesen</target>
+      </trans-unit>
+      <trans-unit id="lalVffZ" resname="Campaign started">
+        <source>Campaign started</source>
+        <target>Kampagne gestartet</target>
+      </trans-unit>
+      <trans-unit id="iZOh5PI" resname="phplist has started sending the campaign with subject %subject%">
+        <source>phplist has started sending the campaign with subject %subject%</source>
+        <target>phpList hat den Versand der Kampagne mit dem Betreff %subject% gestartet</target>
+      </trans-unit>
+      <trans-unit id="cTlhjZA" resname="Attachment has no filename.">
+        <source>Attachment has no filename.</source>
+        <target>Der Anhang hat keinen Dateinamen.</target>
+      </trans-unit>
+      <trans-unit id="LiJIRy0" resname="Invalid attachment filename: %filename%">
+        <source>Invalid attachment filename: %filename%</source>
+        <target>Ungültiger Dateiname des Anhangs: %filename%</target>
+      </trans-unit>
+      <trans-unit id="7P9UN8v" resname="Attachment file not available">
+        <source>Attachment file not available</source>
+        <target>Anhangdatei nicht verfügbar</target>
+      </trans-unit>
+      <trans-unit id="KsMMSGv" resname="Added to blacklist for reason %reason%">
+        <source>Added to blacklist for reason %reason%</source>
+        <target>Aufgrund des folgenden Grundes zur Sperrliste hinzugefügt: %reason%</target>
+      </trans-unit>
+      <trans-unit id="6TnPoHA" resname="Auto confirmed">
+        <source>Auto confirmed</source>
+        <target>Automatisch bestätigt</target>
+      </trans-unit>
+      <trans-unit id="8BI__tE" resname="Subscriber auto confirmed for bounce rule %rule_id%">
+        <source>Subscriber auto confirmed for bounce rule %rule_id%</source>
+        <target>Abonnent wurde aufgrund der Rückläuferregel %rule_id% automatisch bestätigt</target>
+      </trans-unit>
+      <trans-unit id="w4xRnbk" resname="Subscriber auto blacklisted by bounce rule %rule_id%">
+        <source>Subscriber auto blacklisted by bounce rule %rule_id%</source>
+        <target>Abonnent wurde durch die Rückläuferregel %rule_id% automatisch auf die Sperrliste gesetzt</target>
+      </trans-unit>
+      <trans-unit id="7_M9QJa" resname="Auto Unsubscribed">
+        <source>Auto Unsubscribed</source>
+        <target>Automatisch abgemeldet</target>
+      </trans-unit>
+      <trans-unit id="Q.EhM7H" resname="User auto unsubscribed for bounce rule %rule_id%">
+        <source>User auto unsubscribed for bounce rule %rule_id%</source>
+        <target>Benutzer wurde aufgrund der Rückläuferregel %rule_id% automatisch abgemeldet</target>
+      </trans-unit>
+      <trans-unit id="1zmkLKI" resname="Email address auto blacklisted by bounce rule %rule_id%">
+        <source>Email address auto blacklisted by bounce rule %rule_id%</source>
+        <target>E-Mail-Adresse wurde durch die Rückläuferregel %rule_id% automatisch auf die Sperrliste gesetzt</target>
+      </trans-unit>
+      <trans-unit id="h1xB2bJ" resname="email auto unsubscribed for bounce rule %rule_id%">
+        <source>email auto unsubscribed for bounce rule %rule_id%</source>
+        <target>E-Mail-Adresse wurde aufgrund der Rückläuferregel %rule_id% automatisch abgemeldet</target>
+      </trans-unit>
+      <trans-unit id="c8fH46R" resname="Auto unconfirmed">
+        <source>Auto unconfirmed</source>
+        <target>Automatisch als unbestätigt markiert</target>
+      </trans-unit>
+      <trans-unit id="f6DkiBD" resname="Subscriber auto unconfirmed for bounce rule %rule_id%">
+        <source>Subscriber auto unconfirmed for bounce rule %rule_id%</source>
+        <target>Abonnent wurde aufgrund der Rückläuferregel %rule_id% automatisch als unbestätigt markiert</target>
+      </trans-unit>
+      <trans-unit id="KZ8v9df" resname="Requeued campaign; next embargo at %time%">
+        <source>Requeued campaign; next embargo at %time%</source>
+        <target>Kampagne erneut in die Warteschlange gestellt; nächste Sperrfrist bis %time%</target>
+      </trans-unit>
+      <trans-unit id="dwBkuNM" resname="Identifying consecutive bounces">
+        <source>Identifying consecutive bounces</source>
+        <target>Aufeinanderfolgende Rückläufer werden identifiziert</target>
+      </trans-unit>
+      <trans-unit id="ARD3T7H" resname="Nothing to do">
+        <source>Nothing to do</source>
+        <target>Nichts zu tun</target>
+      </trans-unit>
+      <trans-unit id="WKgXiBH" resname="Processed %processed% out of %total% subscribers">
+        <source>Processed %processed% out of %total% subscribers</source>
+        <target>%processed% von %total% Abonnenten verarbeitet</target>
+      </trans-unit>
+      <trans-unit id="tLHW65." resname="Total of %total% subscribers processed">
+        <source>Total of %total% subscribers processed</source>
+        <target>Insgesamt %total% Abonnenten verarbeitet</target>
+      </trans-unit>
+      <trans-unit id="orZqSCP" resname="Subscriber auto unconfirmed for %count% consecutive bounces">
+        <source>Subscriber auto unconfirmed for %count% consecutive bounces</source>
+        <target>Abonnent wurde aufgrund von %count% aufeinanderfolgenden Rückläufern automatisch als unbestätigt markiert</target>
+      </trans-unit>
+      <trans-unit id="9oEYHbB" resname="%count% consecutive bounces, threshold reached">
+        <source>%count% consecutive bounces, threshold reached</source>
+        <target>%count% aufeinanderfolgende Rückläufer; Schwellenwert erreicht</target>
+      </trans-unit>
+      <trans-unit id="lbl9RhV" resname="Not full URLs: %urls%">
+        <source>Not full URLs: %urls%</source>
+        <target>Keine vollständigen URLs: %urls%</target>
+      </trans-unit>
+      <trans-unit id="AtYEVez" resname="Value must be an array of image URLs.">
+        <source>Value must be an array of image URLs.</source>
+        <target>Der Wert muss ein Array mit Bild-URLs sein.</target>
+      </trans-unit>
+      <trans-unit id="akrfGmu" resname="Image &quot;%url%&quot; is not a full URL.">
+        <source>Image "%url%" is not a full URL.</source>
+        <target>Das Bild „%url%“ hat keine vollständige URL.</target>
+      </trans-unit>
+      <trans-unit id="Zjh47Z2" resname="Image &quot;%url%&quot; does not exist (HTTP %code%)">
+        <source>Image "%url%" does not exist (HTTP %code%)</source>
+        <target>Das Bild „%url%“ ist nicht vorhanden (HTTP %code%).</target>
+      </trans-unit>
+      <trans-unit id="8fATs.K" resname="Image &quot;%url%&quot; could not be validated: %message%">
+        <source>Image "%url%" could not be validated: %message%</source>
+        <target>Das Bild „%url%“ konnte nicht überprüft werden: %message%</target>
+      </trans-unit>
+      <trans-unit id=".3jWbLm" resname="Login must not be empty.">
+        <source>Login must not be empty.</source>
+        <target>Das Anmeldefeld darf nicht leer sein.</target>
+      </trans-unit>
+      <trans-unit id="_73Hkqv" resname="Email must not be empty.">
+        <source>Email must not be empty.</source>
+        <target>Das E-Mail-Feld darf nicht leer sein.</target>
+      </trans-unit>
+      <trans-unit id="Hti8AEN" resname="Password must not be empty.">
+        <source>Password must not be empty.</source>
+        <target>Das Passwortfeld darf nicht leer sein.</target>
+      </trans-unit>
+      <trans-unit id="JLgq2Ji" resname="Failed admin login attempt for '%login%'">
+        <source>Failed admin login attempt for '%login%'</source>
+        <target>Fehlgeschlagener Administrator-Anmeldeversuch für „%login%“</target>
+      </trans-unit>
+      <trans-unit id="OfAH57Q" resname="Not authorized">
+        <source>Not authorized</source>
+        <target>Nicht autorisiert</target>
+      </trans-unit>
+      <trans-unit id="5zTaZrH" resname="Login attempt for disabled admin '%login%'">
+        <source>Login attempt for disabled admin '%login%'</source>
+        <target>Anmeldeversuch für den deaktivierten Administrator „%login%“</target>
+      </trans-unit>
+      <trans-unit id="KF_Xzpw" resname="Value is required">
+        <source>Value is required</source>
+        <target>Ein Wert ist erforderlich</target>
+      </trans-unit>
+      <trans-unit id="7MOcyE6" resname="Attribute definition already exists.">
+        <source>Attribute definition already exists.</source>
+        <target>Die Attributdefinition ist bereits vorhanden.</target>
+      </trans-unit>
+      <trans-unit id="e9b_n_0" resname="Another attribute with this name already exists.">
+        <source>Another attribute with this name already exists.</source>
+        <target>Ein anderes Attribut mit diesem Namen ist bereits vorhanden.</target>
+      </trans-unit>
+      <trans-unit id="FI5l7h5" resname="Administrator not found">
+        <source>Administrator not found</source>
+        <target>Administrator nicht gefunden</target>
+      </trans-unit>
+      <trans-unit id="Yg4VkZP" resname="Running DEV version, but developer email is not set">
+        <source>Running DEV version, but developer email is not set</source>
+        <target>DEV-Version wird ausgeführt, aber die E-Mail-Adresse des Entwicklers ist nicht festgelegt</target>
+      </trans-unit>
+      <trans-unit id="Wsndq2L" resname="Running DEV version. All emails will be sent to %email%">
+        <source>Running DEV version. All emails will be sent to %email%</source>
+        <target>DEV-Version wird ausgeführt. Alle E-Mails werden an %email% gesendet.</target>
+      </trans-unit>
+      <trans-unit id="Z18CCFZ" resname="%count% database migration(s) have not been run. Run &quot;bin/console doctrine:migrations:migrate&quot; to update the database">
+        <source>%count% database migration(s) have not been run. Run "bin/console doctrine:migrations:migrate" to update the database</source>
+        <target>%count% Datenbankmigration(en) wurden noch nicht ausgeführt. Führen Sie „bin/console doctrine:migrations:migrate“ aus, um die Datenbank zu aktualisieren.</target>
+      </trans-unit>
+      <trans-unit id="dk9_GdO" resname="You have %count% campaign(s) in the queue, ready for processing">
+        <source>You have %count% campaign(s) in the queue, ready for processing</source>
+        <target>Sie haben %count% Kampagne(n) in der Warteschlange, bereit zur Verarbeitung</target>
+      </trans-unit>
+      <trans-unit id="KzZzjJg" resname="The mailer uses the &quot;null&quot; transport, no emails will be sent. Check MAILER_DSN.">
+        <source>The mailer uses the "null" transport, no emails will be sent. Check MAILER_DSN.</source>
+        <target>Der Mailer verwendet den „null“-Transport; es werden keine E-Mails versendet. Überprüfen Sie MAILER_DSN.</target>
+      </trans-unit>
+      <trans-unit id="AQlebY_" resname="The attachment repository does not exist or is not writable">
+        <source>The attachment repository does not exist or is not writable</source>
+        <target>Das Anhang-Repository ist nicht vorhanden oder nicht beschreibbar</target>
+      </trans-unit>
+      <trans-unit id="z7SFdab" resname="Message Forwarded">
+        <source>Message Forwarded</source>
+        <target>Nachricht weitergeleitet</target>
+      </trans-unit>
+      <trans-unit id="d1SnpuP" resname="%subscriber% tried forwarding message %campaignId% to %email% but failed">
+        <source>%subscriber% tried forwarding message %campaignId% to %email% but failed</source>
+        <target>%subscriber% hat versucht, Nachricht %campaignId% an %email% weiterzuleiten, aber der Vorgang ist fehlgeschlagen</target>
+      </trans-unit>
+      <trans-unit id="Vo.oZ_Q" resname="%subscriber% has forwarded message %campaignId% to %email%">
+        <source>%subscriber% has forwarded message %campaignId% to %email%</source>
+        <target>%subscriber% hat Nachricht %campaignId% an %email% weitergeleitet</target>
+      </trans-unit>
+      <trans-unit id="TE9aoF2" resname="Invalid email or date.">
+        <source>Invalid email or date.</source>
+        <target>Ungültige E-Mail-Adresse oder ungültiges Datum.</target>
+      </trans-unit>
+      <trans-unit id="v5wI9PS" resname="Could not download the list of top level domains.">
+        <source>Could not download the list of top level domains.</source>
+        <target>Die Liste der Top-Level-Domains konnte nicht heruntergeladen werden.</target>
+      </trans-unit>
+      <trans-unit id="dRNgLVF" resname="Now we have %count% top level domains">
+        <source>Now we have %count% top level domains</source>
+        <target>Es liegen jetzt %count% Top-Level-Domains vor</target>
+      </trans-unit>
+      <trans-unit id="70saiKi" resname="Cannot find file to import (hint: use -f)">
+        <source>Cannot find file to import (hint: use -f)</source>
+        <target>Zu importierende Datei nicht gefunden (Hinweis: Verwenden Sie -f).</target>
+      </trans-unit>
+      <trans-unit id="wDZrMAi" resname="Specify lists to import subscribers to (hint: use -l 1,2)">
+        <source>Specify lists to import subscribers to (hint: use -l 1,2)</source>
+        <target>Geben Sie die Listen an, in die Abonnenten importiert werden sollen (Hinweis: Verwenden Sie -l 1,2).</target>
+      </trans-unit>
+      <trans-unit id="LeDozHh" resname="Administrator not found.">
+        <source>Administrator not found.</source>
+        <target>Administrator nicht gefunden.</target>
+      </trans-unit>
+      <trans-unit id="A7sufb3" resname="Created: %created%, updated: %updated%, skipped: %skipped%, blacklisted: %blacklisted%, failed: %failed%">
+        <source>Created: %created%, updated: %updated%, skipped: %skipped%, blacklisted: %blacklisted%, failed: %failed%</source>
+        <target>Erstellt: %created%, aktualisiert: %updated%, übersprungen: %skipped%, gesperrt: %blacklisted%, fehlgeschlagen: %failed%</target>
+      </trans-unit>
+      <trans-unit id="pRvmrx6" resname="Export failed.">
+        <source>Export failed.</source>
+        <target>Export fehlgeschlagen.</target>
+      </trans-unit>
+      <trans-unit id="84uSW0D" resname="The list option must be a positive integer.">
+        <source>The list option must be a positive integer.</source>
+        <target>Die Listenoption muss eine positive Ganzzahl sein.</target>
+      </trans-unit>
+      <trans-unit id="G5VnKLP" resname="Cannot write to %file%">
+        <source>Cannot write to %file%</source>
+        <target>Schreiben in %file% nicht möglich</target>
+      </trans-unit>
+      <trans-unit id="RlPAAFT" resname="Exported subscribers to %file%">
+        <source>Exported subscribers to %file%</source>
+        <target>Abonnenten wurden nach %file% exportiert</target>
+      </trans-unit>
+      <trans-unit id="ITHtrJO" resname="Subscriber list not found.">
+        <source>Subscriber list not found.</source>
+        <target>Abonnentenliste nicht gefunden.</target>
+      </trans-unit>
+      <trans-unit id="uvvfZ9K" resname="Subscription not found for this subscriber and list.">
+        <source>Subscription not found for this subscriber and list.</source>
+        <target>Für diesen Abonnenten und diese Liste wurde kein Abonnement gefunden.</target>
+      </trans-unit>
+      <trans-unit id="nMUFSey" resname="Subscriber not found">
+        <source>Subscriber not found</source>
+        <target>Abonnent nicht gefunden</target>
+      </trans-unit>
+      <trans-unit id="gmIyild" resname="(no data)">
+        <source>(no data)</source>
+        <target>(keine Daten)</target>
+      </trans-unit>
+      <trans-unit id="C99SB1F" resname="%attribute% = %new_value% &#10; changed from %old_value%">
+        <source>%attribute% = %new_value%
+ changed from %old_value%</source>
+        <target>%attribute% = %new_value%
+ geändert von %old_value%</target>
+      </trans-unit>
+      <trans-unit id="lQ8RQcY" resname="No data changed">
+        <source>No data changed</source>
+        <target>Keine Daten geändert</target>
+      </trans-unit>
+      <trans-unit id="Rkp3TSL" resname="Update by %admin%">
+        <source>Update by %admin%</source>
+        <target>Aktualisierung durch %admin%</target>
+      </trans-unit>
+      <trans-unit id="_X0mtBz" resname="No user details changed">
+        <source>No user details changed</source>
+        <target>Keine Benutzerdaten geändert</target>
+      </trans-unit>
+      <trans-unit id="VFphTzi" resname="%field% = %new% *changed* from %old%">
+        <source>%field% = %new% *changed* from %old%</source>
+        <target>%field% = %new% *geändert* von %old%</target>
+      </trans-unit>
+      <trans-unit id="c1MF7bu" resname="Option name %name% already exists.">
+        <source>Option name %name% already exists.</source>
+        <target>Der Optionsname %name% ist bereits vorhanden.</target>
+      </trans-unit>
+      <trans-unit id="xb0CuWE" resname="Unexpected error: %error%">
+        <source>Unexpected error: %error%</source>
+        <target>Unerwarteter Fehler: %error%</target>
+      </trans-unit>
+      <trans-unit id="GK.Pd1V" resname="Could not read the uploaded file.">
+        <source>Could not read the uploaded file.</source>
+        <target>Die hochgeladene Datei konnte nicht gelesen werden.</target>
+      </trans-unit>
+      <trans-unit id="tJyhol." resname="Error processing %email%: %error%">
+        <source>Error processing %email%: %error%</source>
+        <target>Fehler bei der Verarbeitung von %email%: %error%</target>
+      </trans-unit>
+      <trans-unit id="3Dr3SUp" resname="General import error: %error%">
+        <source>General import error: %error%</source>
+        <target>Allgemeiner Importfehler: %error%</target>
+      </trans-unit>
+      <trans-unit id="RCZSb1l" resname="Conflict: email and foreign key refer to different subscribers.">
+        <source>Conflict: email and foreign key refer to different subscribers.</source>
+        <target>Konflikt: E-Mail-Adresse und Fremdschlüssel verweisen auf unterschiedliche Abonnenten.</target>
+      </trans-unit>
+      <trans-unit id="8NLryGK" resname="Invalid email: %email%">
+        <source>Invalid email: %email%</source>
+        <target>Ungültige E-Mail-Adresse: %email%</target>
+      </trans-unit>
+      <trans-unit id="QyPMqEG" resname="Subscribed to %list%">
+        <source>Subscribed to %list%</source>
+        <target>Für %list% angemeldet</target>
+      </trans-unit>
+      <trans-unit id="f5iIlYl" resname="This link">
+        <source>This link</source>
+        <target>Dieser Link</target>
+      </trans-unit>
+      <trans-unit id="TeuL_GQ" resname="Unsubscribe">
+        <source>Unsubscribe</source>
+        <target>Abmelden</target>
+      </trans-unit>
+      <trans-unit id="wOKGMyq" resname="Add us to your address book">
+        <source>Add us to your address book</source>
+        <target>Fügen Sie uns Ihrem Adressbuch hinzu</target>
+      </trans-unit>
+      <trans-unit id="0rlvN4M" resname="Sorry, you are not subscribed to any of our newsletters with this email address.">
+        <source>Sorry, you are not subscribed to any of our newsletters with this email address.</source>
+        <target>Leider haben Sie sich mit dieser E-Mail-Adresse für keinen unserer Newsletter angemeldet.</target>
+      </trans-unit>
+      <trans-unit id="qOzVNUJ" resname="Website address (without http://)">
+        <source>Website address (without http://)</source>
+        <target>Website-Adresse (ohne http://)</target>
+      </trans-unit>
+      <trans-unit id="EapOxnP" resname="Domain Name of your server (for email)">
+        <source>Domain Name of your server (for email)</source>
+        <target>Domainname Ihres Servers (für E-Mails)</target>
+      </trans-unit>
+      <trans-unit id="baDdQUn" resname="Person in charge of this system (one email address)">
+        <source>Person in charge of this system (one email address)</source>
+        <target>Für dieses System verantwortliche Person (eine E-Mail-Adresse)</target>
+      </trans-unit>
+      <trans-unit id="mS.9iXH" resname="Name of the organisation">
+        <source>Name of the organisation</source>
+        <target>Name der Organisation</target>
+      </trans-unit>
+      <trans-unit id="RnP_uQJ" resname="Logo of the organisation">
+        <source>Logo of the organisation</source>
+        <target>Logo der Organisation</target>
+      </trans-unit>
+      <trans-unit id="0DApoVy" resname="Date format">
+        <source>Date format</source>
+        <target>Datumsformat</target>
+      </trans-unit>
+      <trans-unit id="xqY1Ei7" resname="Show notification for Release Candidates">
+        <source>Show notification for Release Candidates</source>
+        <target>Benachrichtigung für Release Candidates anzeigen</target>
+      </trans-unit>
+      <trans-unit id="WERXKiO" resname="Secret for remote processing">
+        <source>Secret for remote processing</source>
+        <target>Geheimnis für die Fernverarbeitung</target>
+      </trans-unit>
+      <trans-unit id="DguNI4K" resname="Notify admin on login from new location">
+        <source>Notify admin on login from new location</source>
+        <target>Administrator bei Anmeldung von einem neuen Standort benachrichtigen</target>
+      </trans-unit>
+      <trans-unit id="UpfSB9L" resname="List of email addresses to CC in system messages (separate by commas)">
+        <source>List of email addresses to CC in system messages (separate by commas)</source>
+        <target>Liste der E-Mail-Adressen, die bei Systemnachrichten in CC gesetzt werden sollen (durch Kommas getrennt)</target>
+      </trans-unit>
+      <trans-unit id="7oFzaLk" resname="Default for 'From:' in a campaign">
+        <source>Default for 'From:' in a campaign</source>
+        <target>Standardwert für „Von:“ in einer Kampagne</target>
+      </trans-unit>
+      <trans-unit id="1iy5byj" resname="Default for 'address to alert when sending starts'">
+        <source>Default for 'address to alert when sending starts'</source>
+        <target>Standardadresse für Benachrichtigungen beim Start des Versands</target>
+      </trans-unit>
+      <trans-unit id="mOhvYGi" resname="Default for 'address to alert when sending finishes'">
+        <source>Default for 'address to alert when sending finishes'</source>
+        <target>Standardadresse für Benachrichtigungen nach Abschluss des Versands</target>
+      </trans-unit>
+      <trans-unit id="ZmRtREV" resname="Always add analytics tracking code to campaigns">
+        <source>Always add analytics tracking code to campaigns</source>
+        <target>Tracking-Code für Analysen immer zu Kampagnen hinzufügen</target>
+      </trans-unit>
+      <trans-unit id="xVBn9lw" resname="Analytics tracking code to add to campaign URLs">
+        <source>Analytics tracking code to add to campaign URLs</source>
+        <target>Tracking-Code für Analysen, der den Kampagnen-URLs hinzugefügt werden soll</target>
+      </trans-unit>
+      <trans-unit id="KidaIW_" resname="Who gets the reports (email address, separate multiple emails with a comma)">
+        <source>Who gets the reports (email address, separate multiple emails with a comma)</source>
+        <target>Wer erhält die Berichte (E-Mail-Adresse; mehrere Adressen durch Kommas trennen)</target>
+      </trans-unit>
+      <trans-unit id="1FUzINl" resname="From email address for system messages">
+        <source>From email address for system messages</source>
+        <target>Absender-E-Mail-Adresse für Systemnachrichten</target>
+      </trans-unit>
+      <trans-unit id="pWH9Tjw" resname="Webmaster">
+        <source>Webmaster</source>
+        <target>Webmaster</target>
+      </trans-unit>
+      <trans-unit id="hazTXUk" resname="Name for system messages">
+        <source>Name for system messages</source>
+        <target>Name für Systemnachrichten</target>
+      </trans-unit>
+      <trans-unit id="K.8C9je" resname="Reply-to email address for system messages">
+        <source>Reply-to email address for system messages</source>
+        <target>Antwort-E-Mail-Adresse für Systemnachrichten</target>
+      </trans-unit>
+      <trans-unit id="YIPI1DG" resname="If there is only one visible list, should it be hidden in the page and automatically subscribe users who sign up">
+        <source>If there is only one visible list, should it be hidden in the page and automatically subscribe users who sign up</source>
+        <target>Wenn nur eine Liste sichtbar ist: Soll sie auf der Seite ausgeblendet werden und sollen sich registrierende Benutzer automatisch anmelden?</target>
+      </trans-unit>
+      <trans-unit id="uJR9n6A" resname="Categories for lists. Separate with commas.">
+        <source>Categories for lists. Separate with commas.</source>
+        <target>Kategorien für Listen. Durch Kommas trennen.</target>
+      </trans-unit>
+      <trans-unit id="t8xqZdY" resname="Display list categories on subscribe page">
+        <source>Display list categories on subscribe page</source>
+        <target>Listenkategorien auf der Anmeldeseite anzeigen</target>
+      </trans-unit>
+      <trans-unit id="quw22DB" resname="Width of a textline field (numerical)">
+        <source>Width of a textline field (numerical)</source>
+        <target>Breite eines einzeiligen Textfelds (numerisch)</target>
+      </trans-unit>
+      <trans-unit id="QQqopt9" resname="Dimensions of a textarea field (rows,columns)">
+        <source>Dimensions of a textarea field (rows,columns)</source>
+        <target>Abmessungen eines Textbereichs (Zeilen,Spalten)</target>
+      </trans-unit>
+      <trans-unit id="7v3Sh5." resname="Send notifications about subscribe, update and unsubscribe">
+        <source>Send notifications about subscribe, update and unsubscribe</source>
+        <target>Benachrichtigungen über Anmeldungen, Aktualisierungen und Abmeldungen senden</target>
+      </trans-unit>
+      <trans-unit id="qJUyG7A" resname="The default subscribe page when there are multiple">
+        <source>The default subscribe page when there are multiple</source>
+        <target>Standard-Anmeldeseite, wenn mehrere vorhanden sind</target>
+      </trans-unit>
+      <trans-unit id="h.15vNX" resname="The default HTML template to use when sending a message">
+        <source>The default HTML template to use when sending a message</source>
+        <target>Standard-HTML-Vorlage für den Nachrichtenversand</target>
+      </trans-unit>
+      <trans-unit id="D5j7Z2r" resname="The HTML wrapper template for system messages">
+        <source>The HTML wrapper template for system messages</source>
+        <target>HTML-Rahmenvorlage für Systemnachrichten</target>
+      </trans-unit>
+      <trans-unit id="R7f6oPj" resname="URL where subscribers can sign up">
+        <source>URL where subscribers can sign up</source>
+        <target>URL, unter der sich Abonnenten anmelden können</target>
+      </trans-unit>
+      <trans-unit id="m_ekDJr" resname="URL where subscribers can unsubscribe">
+        <source>URL where subscribers can unsubscribe</source>
+        <target>URL, unter der sich Abonnenten abmelden können</target>
+      </trans-unit>
+      <trans-unit id="jx9OtvD" resname="URL where unknown users can unsubscribe (do-not-send-list)">
+        <source>URL where unknown users can unsubscribe (do-not-send-list)</source>
+        <target>URL, unter der unbekannte Benutzer sich abmelden können (Nicht-senden-Liste)</target>
+      </trans-unit>
+      <trans-unit id="opXITlf" resname="URL where subscribers have to confirm their subscription">
+        <source>URL where subscribers have to confirm their subscription</source>
+        <target>URL, unter der Abonnenten ihre Anmeldung bestätigen müssen</target>
+      </trans-unit>
+      <trans-unit id="al0xIOQ" resname="URL where subscribers can update their details">
+        <source>URL where subscribers can update their details</source>
+        <target>URL, unter der Abonnenten ihre Angaben aktualisieren können</target>
+      </trans-unit>
+      <trans-unit id="4JUVhze" resname="URL for forwarding messages">
+        <source>URL for forwarding messages</source>
+        <target>URL zum Weiterleiten von Nachrichten</target>
+      </trans-unit>
+      <trans-unit id="nm0sTFc" resname="URL for downloading vcf card">
+        <source>URL for downloading vcf card</source>
+        <target>URL zum Herunterladen der VCF-Karte</target>
+      </trans-unit>
+      <trans-unit id="KSIw03X" resname="&lt;h3&gt;Thanks, you have been added to our newsletter&lt;/h3&gt;&lt;p&gt;You will receive an email to confirm your subscription. Please click the link in the email to confirm&lt;/p&gt;">
+        <source>&lt;h3&gt;Thanks, you have been added to our newsletter&lt;/h3&gt;&lt;p&gt;You will receive an email to confirm your subscription. Please click the link in the email to confirm&lt;/p&gt;</source>
+        <target>&lt;h3&gt;Vielen Dank, Sie wurden zu unserem Newsletter hinzugefügt&lt;/h3&gt;&lt;p&gt;Sie erhalten eine E-Mail, um Ihre Anmeldung zu bestätigen. Bitte klicken Sie auf den Link in der E-Mail, um die Anmeldung zu bestätigen.&lt;/p&gt;</target>
+      </trans-unit>
+      <trans-unit id="HWYfVcK" resname="Text to display when subscription with an AJAX request was successful">
+        <source>Text to display when subscription with an AJAX request was successful</source>
+        <target>Text, der angezeigt wird, wenn die Anmeldung über eine AJAX-Anfrage erfolgreich war</target>
+      </trans-unit>
+      <trans-unit id="SGDvOxC" resname="Request for confirmation">
+        <source>Request for confirmation</source>
+        <target>Bitte um Bestätigung</target>
+      </trans-unit>
+      <trans-unit id="LqP8Wc8" resname="Subject of the message subscribers receive when they sign up">
+        <source>Subject of the message subscribers receive when they sign up</source>
+        <target>Betreff der Nachricht, die Abonnenten nach der Anmeldung erhalten</target>
+      </trans-unit>
+      <trans-unit id="VI2303t" resname="Message subscribers receive when they sign up">
+        <source>Message subscribers receive when they sign up</source>
+        <target>Nachricht, die Abonnenten nach der Anmeldung erhalten</target>
+      </trans-unit>
+      <trans-unit id="FxDo16R" resname="Goodbye from our Newsletter">
+        <source>Goodbye from our Newsletter</source>
+        <target>Auf Wiedersehen von unserem Newsletter</target>
+      </trans-unit>
+      <trans-unit id="4HKS7ts" resname="Subject of the message subscribers receive when they unsubscribe">
+        <source>Subject of the message subscribers receive when they unsubscribe</source>
+        <target>Betreff der Nachricht, die Abonnenten nach der Abmeldung erhalten</target>
+      </trans-unit>
+      <trans-unit id="LiCWFmT" resname="Message subscribers receive when they unsubscribe">
+        <source>Message subscribers receive when they unsubscribe</source>
+        <target>Nachricht, die Abonnenten nach der Abmeldung erhalten</target>
+      </trans-unit>
+      <trans-unit id="KxJN4yn" resname="Welcome to our Newsletter">
+        <source>Welcome to our Newsletter</source>
+        <target>Willkommen bei unserem Newsletter</target>
+      </trans-unit>
+      <trans-unit id="ik_zaHE" resname="Subject of the message subscribers receive after confirming their email address">
+        <source>Subject of the message subscribers receive after confirming their email address</source>
+        <target>Betreff der Nachricht, die Abonnenten nach Bestätigung ihrer E-Mail-Adresse erhalten</target>
+      </trans-unit>
+      <trans-unit id=".eJgveF" resname="Message subscribers receive after confirming their email address">
+        <source>Message subscribers receive after confirming their email address</source>
+        <target>Nachricht, die Abonnenten nach Bestätigung ihrer E-Mail-Adresse erhalten</target>
+      </trans-unit>
+      <trans-unit id="dl80RFb" resname="[notify] Change of List-Membership details">
+        <source>[notify] Change of List-Membership details</source>
+        <target>[Benachrichtigung] Änderung der Listenzugehörigkeit</target>
+      </trans-unit>
+      <trans-unit id="Hj5_gCb" resname="Subject of the message subscribers receive when they have changed their details">
+        <source>Subject of the message subscribers receive when they have changed their details</source>
+        <target>Betreff der Nachricht, die Abonnenten nach Änderung ihrer Angaben erhalten</target>
+      </trans-unit>
+      <trans-unit id="2v0Iztd" resname="Message subscribers receive when they have changed their details">
+        <source>Message subscribers receive when they have changed their details</source>
+        <target>Nachricht, die Abonnenten nach Änderung ihrer Angaben erhalten</target>
+      </trans-unit>
+      <trans-unit id="i91DnXE" resname="Part of the message that is sent to their new email address when subscribers change their information, and the email address has changed">
+        <source>Part of the message that is sent to their new email address when subscribers change their information, and the email address has changed</source>
+        <target>Teil der Nachricht, die an die neue E-Mail-Adresse gesendet wird, wenn Abonnenten ihre Angaben ändern und sich dabei auch die E-Mail-Adresse ändert</target>
+      </trans-unit>
+      <trans-unit id="PMPbJUJ" resname="Part of the message that is sent to their old email address when subscribers change their information, and the email address has changed">
+        <source>Part of the message that is sent to their old email address when subscribers change their information, and the email address has changed</source>
+        <target>Teil der Nachricht, die an die alte E-Mail-Adresse gesendet wird, wenn Abonnenten ihre Angaben ändern und sich dabei auch die E-Mail-Adresse ändert</target>
+      </trans-unit>
+      <trans-unit id="V2Jc8Uc" resname="Your personal location">
+        <source>Your personal location</source>
+        <target>Ihr persönlicher Standort</target>
+      </trans-unit>
+      <trans-unit id="uW1Q7tm" resname="Subject of message when subscribers request their personal location">
+        <source>Subject of message when subscribers request their personal location</source>
+        <target>Betreff der Nachricht, wenn Abonnenten ihren persönlichen Standort anfordern</target>
+      </trans-unit>
+      <trans-unit id="Ek8jbT5" resname="Default footer for sending a campaign">
+        <source>Default footer for sending a campaign</source>
+        <target>Standard-Fußzeile für den Versand einer Kampagne</target>
+      </trans-unit>
+      <trans-unit id="2eiwpGf" resname="Footer used when a message has been forwarded">
+        <source>Footer used when a message has been forwarded</source>
+        <target>Fußzeile, die beim Weiterleiten einer Nachricht verwendet wird</target>
+      </trans-unit>
+      <trans-unit id="NYjbZg9" resname="Message to send when they request their personal location">
+        <source>Message to send when they request their personal location</source>
+        <target>Nachricht, die gesendet wird, wenn Abonnenten ihren persönlichen Standort anfordern</target>
+      </trans-unit>
+      <trans-unit id="KboGB0r" resname="String to always append to remote URL when using send-a-webpage">
+        <source>String to always append to remote URL when using send-a-webpage</source>
+        <target>Zeichenfolge, die bei Verwendung von „send-a-webpage“ immer an die Remote-URL angehängt wird</target>
+      </trans-unit>
+      <trans-unit id="xlG1tz6" resname="Width for Wordwrap of Text messages">
+        <source>Width for Wordwrap of Text messages</source>
+        <target>Breite für den Zeilenumbruch von Textnachrichten</target>
+      </trans-unit>
+      <trans-unit id="ioMkZgd" resname="CSS for HTML messages without a template">
+        <source>CSS for HTML messages without a template</source>
+        <target>CSS für HTML-Nachrichten ohne Vorlage</target>
+      </trans-unit>
+      <trans-unit id="iV23mzz" resname="Domains that only accept text emails, one per line">
+        <source>Domains that only accept text emails, one per line</source>
+        <target>Domains, die nur Text-E-Mails akzeptieren (eine pro Zeile)</target>
+      </trans-unit>
+      <trans-unit id="xyQiq7G" resname="last time TLDs were fetched">
+        <source>last time TLDs were fetched</source>
+        <target>Zeitpunkt des letzten Abrufs der Top-Level-Domains</target>
+      </trans-unit>
+      <trans-unit id="DeN8bc5" resname="Top level domains">
+        <source>Top level domains</source>
+        <target>Top-Level-Domains</target>
+      </trans-unit>
+      <trans-unit id="Tzfagyg" resname="Header of public pages.">
+        <source>Header of public pages.</source>
+        <target>Kopfzeile öffentlicher Seiten.</target>
+      </trans-unit>
+      <trans-unit id="EPTZoS0" resname="Footer of public pages">
+        <source>Footer of public pages</source>
+        <target>Fußzeile öffentlicher Seiten</target>
+      </trans-unit>
+      <trans-unit id="FL8KZf6" resname="Could not create upload directory.">
+        <source>Could not create upload directory.</source>
+        <target>Upload-Verzeichnis konnte nicht erstellt werden.</target>
+      </trans-unit>
+      <trans-unit id="volwM0p" resname="Could not store uploaded file.">
+        <source>Could not store uploaded file.</source>
+        <target>Hochgeladene Datei konnte nicht gespeichert werden.</target>
+      </trans-unit>
+      <trans-unit id="p6rVIeK" resname="Could not determine file extension.">
+        <source>Could not determine file extension.</source>
+        <target>Dateierweiterung konnte nicht ermittelt werden.</target>
+      </trans-unit>
+      <trans-unit id="baK4NHo" resname="Invalid directory name.">
+        <source>Invalid directory name.</source>
+        <target>Ungültiger Verzeichnisname.</target>
+      </trans-unit>
+      <trans-unit id="JiTzRkL" resname="Directory &quot;%directory%&quot; not found.">
+        <source>Directory "%directory%" not found.</source>
+        <target>Verzeichnis „%directory%“ nicht gefunden.</target>
+      </trans-unit>
+      <trans-unit id="fVk57Aj" resname="Invalid directory.">
+        <source>Invalid directory.</source>
+        <target>Ungültiges Verzeichnis.</target>
+      </trans-unit>
+      <trans-unit id="k0l5llr" resname="No file uploaded.">
+        <source>No file uploaded.</source>
+        <target>Keine Datei hochgeladen.</target>
+      </trans-unit>
+      <trans-unit id="lfrPNjh" resname="Invalid uploaded file.">
+        <source>Invalid uploaded file.</source>
+        <target>Ungültige hochgeladene Datei.</target>
+      </trans-unit>
+      <trans-unit id="ad_EESn" resname="Could not determine uploaded file MIME type.">
+        <source>Could not determine uploaded file MIME type.</source>
+        <target>MIME-Typ der hochgeladenen Datei konnte nicht ermittelt werden.</target>
+      </trans-unit>
+      <trans-unit id="xyBkANt" resname="Unsupported MIME type &quot;%type%&quot;.">
+        <source>Unsupported MIME type "%type%".</source>
+        <target>Nicht unterstützter MIME-Typ „%type%“.</target>
+      </trans-unit>
+      <trans-unit id="qADxjSg" resname="Uploaded file must have an extension.">
+        <source>Uploaded file must have an extension.</source>
+        <target>Die hochgeladene Datei muss eine Dateierweiterung haben.</target>
+      </trans-unit>
+      <trans-unit id="6DtqCrQ" resname="Unsupported file extension &quot;%extension%&quot;.">
+        <source>Unsupported file extension "%extension%".</source>
+        <target>Nicht unterstützte Dateierweiterung „%extension%“.</target>
+      </trans-unit>
+      <trans-unit id="zBkBpXW" resname="Upload exceeds maximum size of %size% bytes.">
+        <source>Upload exceeds maximum size of %size% bytes.</source>
+        <target>Der Upload überschreitet die maximale Größe von %size% Bytes.</target>
+      </trans-unit>
+      <trans-unit id="yqEBi.Q" resname="Invalid attribute type: &quot;%type%&quot;. Valid types are: %valid_types%">
+        <source>Invalid attribute type: "%type%". Valid types are: %valid_types%</source>
+        <target>Ungültiger Attributtyp: „%type%“. Gültige Typen sind: %valid_types%</target>
+      </trans-unit>
+      <trans-unit id="6gBQoEI" resname="Value must be an AttributeTypeEnum or string.">
+        <source>Value must be an AttributeTypeEnum or string.</source>
+        <target>Der Wert muss ein AttributeTypeEnum oder eine Zeichenfolge sein.</target>
       </trans-unit>
     </body>
   </file>
