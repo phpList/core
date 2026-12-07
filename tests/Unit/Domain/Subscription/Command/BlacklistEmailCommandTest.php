@@ -23,6 +23,7 @@ class BlacklistEmailCommandTest extends TestCase
     private SubscriberBlacklistManager&MockObject $manager;
     private SubscriberBlacklistService&MockObject $service;
     private EntityManagerInterface&MockObject $entityManager;
+    private TranslatorInterface&MockObject $translator;
     private CommandTester $tester;
 
     protected function setUp(): void
@@ -31,7 +32,8 @@ class BlacklistEmailCommandTest extends TestCase
         $this->manager = $this->createMock(SubscriberBlacklistManager::class);
         $this->service = $this->createMock(SubscriberBlacklistService::class);
         $this->entityManager = $this->createMock(EntityManagerInterface::class);
-        $translator = $this->createMock(TranslatorInterface::class);
+        $this->entityManager->method('wrapInTransaction')->willReturnCallback(static fn (callable $work) => $work());
+        $translator = $this->translator = $this->createMock(TranslatorInterface::class);
         $translator->method('trans')->willReturnArgument(0);
         $this->tester = new CommandTester(new BlacklistEmailCommand(
             $this->subscribers,
@@ -149,6 +151,27 @@ class BlacklistEmailCommandTest extends TestCase
         $this->tester->execute(['--email' => 'b@example.com', '--date' => '2024-02-03']);
 
         $this->assertSame(0, $this->tester->getStatusCode());
+    }
+
+    public function testFailureInsideTransactionIsReportedAndNotCommitted(): void
+    {
+        $this->subscribers->method('findOneByEmail')->willReturn(null);
+        $this->manager->method('isEmailBlacklisted')->willReturn(false);
+        // the transaction wrapper rethrows after rolling back; mimic that
+        $this->entityManager = $em = $this->createMock(EntityManagerInterface::class);
+        $em->expects($this->once())->method('wrapInTransaction')->willThrowException(new Exception('rolled back'));
+        $tester = new CommandTester(new BlacklistEmailCommand(
+            $this->subscribers,
+            $this->manager,
+            $this->service,
+            $em,
+            $this->translator,
+        ));
+
+        $tester->execute(['--email' => 'b@example.com']);
+
+        $this->assertSame(1, $tester->getStatusCode());
+        $this->assertStringContainsString('rolled back', $tester->getDisplay());
     }
 
     public function testFailureIsReported(): void

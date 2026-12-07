@@ -75,7 +75,10 @@ class BlacklistEmailCommand extends Command
         }
 
         try {
-            $this->blacklist($subscriber, $address, $date);
+            // one transaction: a failure rolls back the flag, entry and date together
+            $this->entityManager->wrapInTransaction(
+                fn () => $this->blacklist($subscriber, $address, $date)
+            );
         } catch (Throwable $throwable) {
             $output->writeln('FAIL');
             $output->writeln($throwable->getMessage());
