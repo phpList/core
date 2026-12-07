@@ -6,6 +6,7 @@ namespace PhpList\Core\Domain\Messaging\Service;
 
 use DateTimeImmutable;
 use DateTimeInterface;
+use Doctrine\ORM\EntityManagerInterface;
 use PhpList\Core\Domain\Messaging\Exception\ImapConnectionException;
 use PhpList\Core\Domain\Messaging\Service\Manager\BounceManager;
 use PhpList\Core\Domain\Messaging\Service\Processor\BounceDataProcessor;
@@ -26,6 +27,7 @@ class WebklexBounceProcessingService implements BounceProcessingServiceInterface
     private BounceDataProcessor $bounceDataProcessor;
     private bool $purgeProcessed;
     private bool $purgeUnprocessed;
+    private EntityManagerInterface $entityManager;
 
     public function __construct(
         BounceManager $bounceManager,
@@ -34,7 +36,8 @@ class WebklexBounceProcessingService implements BounceProcessingServiceInterface
         WebklexImapClientFactory $clientFactory,
         BounceDataProcessor $bounceDataProcessor,
         bool $purgeProcessed,
-        bool $purgeUnprocessed
+        bool $purgeUnprocessed,
+        EntityManagerInterface $entityManager
     ) {
         $this->bounceManager = $bounceManager;
         $this->logger = $logger;
@@ -43,6 +46,7 @@ class WebklexBounceProcessingService implements BounceProcessingServiceInterface
         $this->bounceDataProcessor = $bounceDataProcessor;
         $this->purgeProcessed = $purgeProcessed;
         $this->purgeUnprocessed = $purgeUnprocessed;
+        $this->entityManager = $entityManager;
     }
 
     /**
@@ -104,6 +108,9 @@ class WebklexBounceProcessingService implements BounceProcessingServiceInterface
                 $processed = $this->bounceDataProcessor->process($bounce, $messageId, $userId, $bounceDate);
 
                 $this->processDelete($testMode, $processed, $message);
+                // messages are independent: without this every flush() re-scans all Bounce/Subscriber entities
+                // loaded so far, which makes the run quadratic (same fix as NativeBounceProcessingService)
+                $this->entityManager->clear();
             }
 
             $this->logger->info('Closing mailbox, and purging messages');
