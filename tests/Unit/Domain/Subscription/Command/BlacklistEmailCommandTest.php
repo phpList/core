@@ -143,9 +143,8 @@ class BlacklistEmailCommandTest extends TestCase
         $entry = $this->createMock(UserBlacklist::class);
         $entry->expects($this->once())->method('setAdded')
             ->with($this->callback(fn (\DateTime $d) => $d->format('Y-m-d') === '2024-02-03'));
-        // first lookup: no existing row; second lookup (after adding): the new row
-        $this->manager->method('getBlacklistInfo')->with('b@example.com')
-            ->willReturnOnConsecutiveCalls(null, $entry);
+        $this->manager->method('getBlacklistInfo')->with('b@example.com')->willReturn(null);
+        $this->manager->method('addEmailToBlacklist')->willReturn($entry);
 
         $this->tester->execute(['--email' => 'b@example.com', '--date' => '2024-02-03']);
 

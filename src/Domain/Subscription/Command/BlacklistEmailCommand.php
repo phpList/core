@@ -109,15 +109,20 @@ class BlacklistEmailCommand extends Command
 
         if ($subscriber !== null) {
             $this->blacklistService->blacklist($subscriber, self::REASON);
-        } else {
-            $this->blacklistManager->addEmailToBlacklist($address, self::REASON);
-            $this->entityManager->flush();
+            if ($date !== null) {
+                $this->blacklistManager->getBlacklistInfo($address)?->setAdded($date);
+                $this->entityManager->flush();
+            }
+
+            return;
         }
 
+        // keep the managed entity so the date is set before the single flush
+        $entry = $this->blacklistManager->addEmailToBlacklist($address, self::REASON);
         if ($date !== null) {
-            $this->blacklistManager->getBlacklistInfo($address)?->setAdded($date);
-            $this->entityManager->flush();
+            $entry->setAdded($date);
         }
+        $this->entityManager->flush();
     }
 
     /** @return DateTime|false|null false when the value cannot be parsed */
