@@ -66,6 +66,29 @@ class ImportSubscribersCommandTest extends TestCase
         $this->assertSame(2, $this->tester->getStatusCode());
     }
 
+    /** @dataProvider invalidListOptions */
+    public function testAnyInvalidListTokenRejectsTheWholeOption(string $option): void
+    {
+        $this->importer->expects($this->never())->method('importFromCsv');
+
+        $this->tester->execute(['--file' => $this->csv, '--list' => $option]);
+
+        $this->assertSame(2, $this->tester->getStatusCode());
+    }
+
+    /** @return array<string, array{string}> */
+    public function invalidListOptions(): array
+    {
+        return [
+            'one bad token' => ['1,abc'],
+            'zero' => ['1,0'],
+            'negative' => ['1,-2'],
+            'empty token' => ['1,,2'],
+            'trailing comma' => ['1,2,'],
+            'empty option' => [''],
+        ];
+    }
+
     public function testUnknownAdminIsInvalid(): void
     {
         $this->adminRepository->method('find')->with(9)->willReturn(null);

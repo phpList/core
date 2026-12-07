@@ -57,14 +57,8 @@ class ImportSubscribersCommand extends Command
             return Command::INVALID;
         }
 
-        $listIds = array_values(array_unique(array_map(
-            'intval',
-            array_filter(
-                array_map('trim', explode(',', (string) $input->getOption('list'))),
-                static fn (string $id): bool => ctype_digit($id) && (int) $id > 0
-            )
-        )));
-        if ($listIds === []) {
+        $listIds = $this->parseListIds((string) $input->getOption('list'));
+        if ($listIds === null) {
             $output->writeln($this->translator->trans('Specify lists to import subscribers to (hint: use -l 1,2)'));
 
             return Command::INVALID;
@@ -102,6 +96,20 @@ class ImportSubscribersCommand extends Command
         ));
 
         return Command::SUCCESS;
+    }
+
+    /** @return int[]|null unique list ids, or null when the option is empty or any value is not a positive id */
+    private function parseListIds(string $option): ?array
+    {
+        $ids = [];
+        foreach (array_map('trim', explode(',', $option)) as $token) {
+            if (!ctype_digit($token) || (int) $token < 1) {
+                return null;
+            }
+            $ids[(int) $token] = true;
+        }
+
+        return array_keys($ids);
     }
 
     /** @return Administrator|false|null false when an id was given but not found */
