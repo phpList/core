@@ -42,6 +42,8 @@ class ListMessageManager
             $subscriberList
         );
         $this->entityManager->persist($listMessage);
+        // keep the in-memory collection in sync, e.g. for the submission check before the next flush
+        $message->getListMessages()->add($listMessage);
 
         return $listMessage;
     }

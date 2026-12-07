@@ -98,6 +98,18 @@ class ListMessageManagerTest extends TestCase
         $this->assertTrue($result);
     }
     
+    public function testAssociateMessageWithListAddsToInMemoryCollection(): void
+    {
+        $message = (new \ReflectionClass(Message::class))->newInstanceWithoutConstructor();
+        $listMessages = new \ReflectionProperty(Message::class, 'listMessages');
+        $listMessages->setValue($message, new \Doctrine\Common\Collections\ArrayCollection());
+
+        $listMessage = $this->manager->associateMessageWithList($message, $this->createMock(SubscriberList::class));
+
+        $this->assertCount(1, $message->getListMessages());
+        $this->assertSame($listMessage, $message->getListMessages()->first());
+    }
+
     public function testAssociateMessageWithLists(): void
     {
         $message = $this->createMock(Message::class);
