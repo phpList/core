@@ -8,6 +8,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Exception;
 use PhpList\Core\Domain\Messaging\Command\ProcessBouncesCommand;
 use PhpList\Core\Domain\Messaging\Service\ConsecutiveBounceHandler;
+use PhpList\Core\Domain\Messaging\Model\SendProcess;
 use PhpList\Core\Domain\Messaging\Service\LockService;
 use PhpList\Core\Domain\Messaging\Service\Processor\AdvancedBounceRulesProcessor;
 use PhpList\Core\Domain\Messaging\Service\Processor\BounceProtocolProcessor;
@@ -57,6 +58,11 @@ class ProcessBouncesCommandTest extends TestCase
         $this->commandTester = new CommandTester($command);
     }
 
+    private function sendProcess(int $id): SendProcess
+    {
+        return $this->createConfiguredMock(SendProcess::class, ['getId' => $id]);
+    }
+
     public function testExecuteWhenLockNotAcquired(): void
     {
         $this->lockService->expects($this->once())
@@ -83,7 +89,7 @@ class ProcessBouncesCommandTest extends TestCase
             ->expects($this->once())
             ->method('acquirePageLock')
             ->with('bounce_processor', false)
-            ->willReturn(123);
+            ->willReturn($this->sendProcess(123));
         $this->lockService
             ->expects($this->once())
             ->method('release')
@@ -107,7 +113,7 @@ class ProcessBouncesCommandTest extends TestCase
             ->expects($this->once())
             ->method('acquirePageLock')
             ->with('bounce_processor', false)
-            ->willReturn(456);
+            ->willReturn($this->sendProcess(456));
         $this->lockService
             ->expects($this->once())
             ->method('release')
@@ -160,7 +166,7 @@ class ProcessBouncesCommandTest extends TestCase
             ->expects($this->once())
             ->method('acquirePageLock')
             ->with('bounce_processor', false)
-            ->willReturn(42);
+            ->willReturn($this->sendProcess(42));
         $this->lockService
             ->expects($this->once())
             ->method('release')
@@ -194,7 +200,7 @@ class ProcessBouncesCommandTest extends TestCase
         $this->lockService->expects($this->once())
             ->method('acquirePageLock')
             ->with('bounce_processor', true)
-            ->willReturn(1);
+            ->willReturn($this->sendProcess(1));
         $this->protocolProcessor->method('getProtocol')->willReturn('pop');
 
         $this->commandTester->execute([
@@ -208,7 +214,7 @@ class ProcessBouncesCommandTest extends TestCase
         $this->lockService->expects($this->once())
             ->method('acquirePageLock')
             ->with('bounce_processor', true)
-            ->willReturn(0);
+            ->willReturn(null);
 
         $this->protocolProcessor->expects($this->never())->method('process');
         $this->advancedRulesProcessor->expects($this->never())->method('process');
@@ -229,7 +235,7 @@ class ProcessBouncesCommandTest extends TestCase
             ->expects($this->once())
             ->method('acquirePageLock')
             ->with('bounce_processor', false)
-            ->willReturn(10);
+            ->willReturn($this->sendProcess(10));
         $this->lockService
             ->expects($this->once())
             ->method('release')

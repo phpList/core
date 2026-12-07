@@ -38,8 +38,8 @@ class LockServiceTest extends TestCase
             ->with('mypage', $this->callback(fn(string $id) => $id !== ''))
             ->willReturn($sendProcess);
 
-        $id = $service->acquirePageLock('my page');
-        $this->assertSame(42, $id);
+        $result = $service->acquirePageLock('my page');
+        $this->assertSame($sendProcess, $result);
     }
 
     public function testAcquirePageLockReturnsNullWhenAtMaxInCli(): void
@@ -68,8 +68,8 @@ class LockServiceTest extends TestCase
         $sendProcess = $this->createConfiguredMock(SendProcess::class, ['getId' => 99]);
         $this->manager->method('create')->willReturn($sendProcess);
 
-        $id = $service->acquirePageLock('page', false, true);
-        $this->assertSame(99, $id);
+        $result = $service->acquirePageLock('page', false, true);
+        $this->assertSame($sendProcess, $result);
     }
 
     public function testKeepCheckReleaseDelegatesToRepo(): void

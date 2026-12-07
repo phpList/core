@@ -13,14 +13,14 @@ class PopBounceProcessor implements BounceProtocolProcessor
 {
     private BounceProcessingServiceInterface $processingService;
     private string $host;
-    private int $port;
+    private string|int $port;
     private string $mailboxNames;
     private TranslatorInterface $translator;
 
     public function __construct(
         BounceProcessingServiceInterface $processingService,
         string $host,
-        int $port,
+        string|int $port,
         string $mailboxNames,
         TranslatorInterface $translator
     ) {
