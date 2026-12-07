@@ -10,6 +10,7 @@ use Symfony\Component\Scheduler\Attribute\AsSchedule;
 use Symfony\Component\Scheduler\RecurringMessage;
 use Symfony\Component\Scheduler\Schedule;
 use Symfony\Component\Scheduler\ScheduleProviderInterface;
+use Symfony\Contracts\Cache\CacheInterface;
 
 /**
  * Recurring console commands, consumed by `bin/console messenger:consume scheduler_default`.
@@ -22,6 +23,7 @@ class PhpListSchedule implements ScheduleProviderInterface
 {
     public function __construct(
         private readonly LockFactory $lockFactory,
+        private readonly CacheInterface $stateCache,
         private readonly string $queueInterval = '1 minute',
         private readonly string $bounceInterval = '1 day',
         private readonly string $tldInterval = '1 month',
@@ -31,7 +33,8 @@ class PhpListSchedule implements ScheduleProviderInterface
 
     public function getSchedule(): Schedule
     {
-        $schedule = new Schedule();
+        // the durable state keeps the last run, so relative intervals ("1 day", "1 month") survive worker restarts
+        $schedule = (new Schedule())->stateful($this->stateCache);
         // the lock keeps several scheduler workers from firing the same entry; the commands keep their own locks
         $schedule->lock($this->lockFactory->createLock('phplist_schedule'));
 

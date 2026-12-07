@@ -29,6 +29,7 @@ services:
         autowire: true
         autoconfigure: true
         arguments:
+            $stateCache: '@cache.app'
             $queueInterval: '%app.schedule.queue_interval%'
             $bounceInterval: '%app.schedule.bounce_interval%'
             $tldInterval: '%app.schedule.tld_interval%'
