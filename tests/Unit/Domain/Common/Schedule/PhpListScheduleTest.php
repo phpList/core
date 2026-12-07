@@ -62,10 +62,15 @@ class PhpListScheduleTest extends TestCase
         $state = new ArrayAdapter();
         $clock = new MockClock('2026-01-01 00:00:00');
 
-        $firstWorker = new MessageGenerator(new PhpListSchedule(new LockFactory(new InMemoryStore()), $state), 'default', $clock);
+        $firstWorker = new MessageGenerator(
+            new PhpListSchedule(new LockFactory(new InMemoryStore()), $state),
+            'default',
+            $clock
+        );
         iterator_to_array($firstWorker->getMessages(), false);
 
-        // worker restarts (new process: fresh lock store, same durable state) well after the daily and monthly intervals elapsed
+        // worker restarts (new process: fresh lock store, same durable state) well after the daily
+        // and monthly intervals elapsed
         $clock->modify('+32 days');
         $secondWorker = new MessageGenerator(
             new PhpListSchedule(new LockFactory(new InMemoryStore()), $state),

@@ -21,6 +21,8 @@ use Psr\SimpleCache\CacheInterface;
 /**
  * Iterates campaign recipients, applying the process-time and per-domain rate limits,
  * and delegates the actual per-subscriber send to CampaignEmailSender.
+ *
+ * @SuppressWarnings("CouplingBetweenObjects")
  */
 class CampaignSendingLoop
 {

@@ -36,7 +36,6 @@ class SendCampaignsCommandTest extends TestCase
     protected function setUp(): void
     {
         $this->messageRepository = $this->createMock(MessageRepository::class);
-        $this->campaigns = [];
         $this->messageRepository->method('find')->willReturnCallback(fn (int $id) => $this->campaigns[$id] ?? null);
         $this->messageBus = $this->createMock(MessageBusInterface::class);
         $this->lock = $this->createMock(SharedLockInterface::class);

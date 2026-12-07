@@ -269,6 +269,7 @@ final class ConfigProviderTest extends TestCase
 
     public function testCacheKeysDoNotCollideForKeysDifferingInReservedCharacters(): void
     {
+        /** @var array<string, mixed> $store */
         $store = [];
         $cache = $this->createMock(CacheInterface::class);
         $cache->method('get')->willReturnCallback(function (string $k) use (&$store) {

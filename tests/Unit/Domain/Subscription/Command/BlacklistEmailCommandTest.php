@@ -33,14 +33,14 @@ class BlacklistEmailCommandTest extends TestCase
         $this->service = $this->createMock(SubscriberBlacklistService::class);
         $this->entityManager = $this->createMock(EntityManagerInterface::class);
         $this->entityManager->method('wrapInTransaction')->willReturnCallback(static fn (callable $work) => $work());
-        $translator = $this->translator = $this->createMock(TranslatorInterface::class);
-        $translator->method('trans')->willReturnArgument(0);
+        $this->translator = $this->createMock(TranslatorInterface::class);
+        $this->translator->method('trans')->willReturnArgument(0);
         $this->tester = new CommandTester(new BlacklistEmailCommand(
             $this->subscribers,
             $this->manager,
             $this->service,
             $this->entityManager,
-            $translator,
+            $this->translator,
         ));
     }
 
@@ -158,13 +158,16 @@ class BlacklistEmailCommandTest extends TestCase
         $this->subscribers->method('findOneByEmail')->willReturn(null);
         $this->manager->method('isEmailBlacklisted')->willReturn(false);
         // the transaction wrapper rethrows after rolling back; mimic that
-        $this->entityManager = $em = $this->createMock(EntityManagerInterface::class);
-        $em->expects($this->once())->method('wrapInTransaction')->willThrowException(new Exception('rolled back'));
+        $this->entityManager = $this->createMock(EntityManagerInterface::class);
+        $this->entityManager
+            ->expects($this->once())
+            ->method('wrapInTransaction')
+            ->willThrowException(new Exception('rolled back'));
         $tester = new CommandTester(new BlacklistEmailCommand(
             $this->subscribers,
             $this->manager,
             $this->service,
-            $em,
+            $this->entityManager,
             $this->translator,
         ));
 
