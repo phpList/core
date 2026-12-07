@@ -8,7 +8,7 @@ class PasswordResetMessage
 {
     private string $email;
     private string $token;
-    private ?string $locale;
+    private ?string $locale = null;
 
     public function __construct(string $email, string $token, ?string $locale = null)
     {

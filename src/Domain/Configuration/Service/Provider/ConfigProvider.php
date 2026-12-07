@@ -90,11 +90,16 @@ class ConfigProvider
 
     /**
      * PSR-6/PSR-16 reserve the characters {}()/\@: in cache keys, but config keys may contain them
-     * (e.g. "subscribemessage:1"), so they are replaced.
+     * (e.g. "subscribemessage:1"). Such keys are hashed under a distinct prefix so they never collide
+     * with another config key (e.g. "subscribemessage.1").
      */
     private function cacheKey(string $configKey): string
     {
-        return 'cfg.' . preg_replace('/[{}()\/\\\\@:]/', '.', $configKey);
+        if (preg_match('/[{}()\/\\\\@:]/', $configKey) === 1) {
+            return 'cfg-' . hash('sha256', $configKey);
+        }
+
+        return 'cfg.' . $configKey;
     }
 
     public function getValueWithNamespace(ConfigOption|string $key): ?string

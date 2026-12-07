@@ -230,7 +230,7 @@ final class ConfigProviderTest extends TestCase
         $this->cache
             ->method('get')
             ->willReturnMap([
-                ['cfg.subscribemessage.1', null],
+                ['cfg-' . hash('sha256', 'subscribemessage:1'), null],
                 ['cfg.subscribemessage', 'PARENT'],
             ]);
 
@@ -265,5 +265,26 @@ final class ConfigProviderTest extends TestCase
             'https://lists.example.org/lists/?p=subscribe&d=example.org',
             $this->provider->getValue(ConfigOption::SubscribeUrl)
         );
+    }
+
+    public function testCacheKeysDoNotCollideForKeysDifferingInReservedCharacters(): void
+    {
+        $store = [];
+        $cache = $this->createMock(CacheInterface::class);
+        $cache->method('get')->willReturnCallback(function (string $k) use (&$store) {
+            return $store[$k] ?? null;
+        });
+        $cache->method('set')->willReturnCallback(function (string $k, $v) use (&$store) {
+            $store[$k] = $v;
+            return true;
+        });
+        $this->repo->method('findValueByItem')->willReturnMap([
+            ['subscribemessage:1', 'COLON'],
+            ['subscribemessage.1', null],
+        ]);
+        $provider = new ConfigProvider($this->repo, $cache, $this->defaults, 300);
+
+        $this->assertSame('COLON', $provider->getValueWithNamespace('subscribemessage:1'));
+        $this->assertNull($provider->getValueWithNamespace('subscribemessage.1'));
     }
 }
