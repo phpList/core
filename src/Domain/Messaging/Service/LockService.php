@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PhpList\Core\Domain\Messaging\Service;
 
+use PhpList\Core\Domain\Messaging\Model\SendProcess;
 use PhpList\Core\Domain\Messaging\Repository\SendProcessRepository;
 use PhpList\Core\Domain\Messaging\Service\Manager\SendProcessManager;
 use Psr\Log\LoggerInterface;
@@ -41,7 +42,7 @@ class LockService
         bool $multiSend = false,
         int $maxSendProcesses = 1,
         ?string $clientIp = null,
-    ): ?int {
+    ): ?SendProcess {
         $page = $this->sanitizePage($page);
         $max = $this->resolveMax($isCli, $multiSend, $maxSendProcesses);
 
@@ -79,9 +80,7 @@ class LockService
             }
 
             $processIdentifier = $this->buildProcessIdentifier($isCli, $clientIp);
-            $sendProcess = $this->manager->create($page, $processIdentifier);
-
-            return $sendProcess->getId();
+            return $this->manager->create($page, $processIdentifier);
         }
     }
 

@@ -12,6 +12,8 @@ services:
     tags: ['phplist.bounce_protocol_processor']
 
   PhpList\Core\Domain\Messaging\Service\Processor\MboxBounceProcessor:
+    arguments:
+      $defaultMailbox: '%bounce.imap.mailbox%'
     tags: ['phplist.bounce_protocol_processor']
 
   PhpList\Core\Domain\Messaging\Service\Processor\AdvancedBounceRulesProcessor: ~

@@ -82,4 +82,22 @@ class MboxBounceProcessorTest extends TestCase
         $result = $processor->process($this->input, $this->io);
         $this->assertSame('OK', $result);
     }
+
+    public function testProcessFallsBackToConfiguredMailbox(): void
+    {
+        $processor = new MboxBounceProcessor($this->service, new Translator('en'), '/var/spool/mail/bounces');
+
+        $this->input->method('getOption')->willReturnMap([
+            ['test', false],
+            ['maximum', 100000],
+            ['mailbox', ''],
+        ]);
+
+        $this->service->expects($this->once())
+            ->method('processMailbox')
+            ->with('/var/spool/mail/bounces', 100000, false)
+            ->willReturn('OK');
+
+        $this->assertSame('OK', $processor->process($this->input, $this->io));
+    }
 }
