@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PhpList\Core\Domain\Subscription\Command;
 
+use Doctrine\ORM\EntityManagerInterface;
 use PhpList\Core\Domain\Subscription\Service\TldListService;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -25,6 +26,7 @@ class UpdateTldsCommand extends Command
 {
     public function __construct(
         private readonly TldListService $tldListService,
+        private readonly EntityManagerInterface $entityManager,
         private readonly TranslatorInterface $translator,
     ) {
         parent::__construct();
@@ -37,7 +39,13 @@ class UpdateTldsCommand extends Command
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $result = $this->tldListService->refresh((bool) $input->getOption('force'));
+        $result = $this->tldListService->startRefresh((bool) $input->getOption('force'));
+        if ($result === null) {
+            // persist the attempt time before downloading, so a failing download is not retried on every run
+            $this->entityManager->flush();
+            $result = $this->tldListService->finishRefresh();
+            $this->entityManager->flush();
+        }
 
         if ($result->remoteFailed()) {
             $output->writeln($this->translator->trans('Could not download the list of top level domains.'));

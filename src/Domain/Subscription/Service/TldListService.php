@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace PhpList\Core\Domain\Subscription\Service;
 
-use Doctrine\ORM\EntityManagerInterface;
 use PhpList\Core\Domain\Configuration\Model\Config;
 use PhpList\Core\Domain\Configuration\Model\ConfigOption;
 use PhpList\Core\Domain\Configuration\Repository\ConfigRepository;
@@ -22,7 +21,6 @@ class TldListService
 {
     public const SOURCE_URL = 'https://data.iana.org/TLD/tlds-alpha-by-domain.txt';
     private const REFETCH_TIMEOUT_SECONDS = 2592000;
-// 30 days, as TLD_REFETCH_TIMEOUT in phplist3
     private const MIN_PLAUSIBLE_TLDS = 100;
 
     /** @var array<string, true>|null */
@@ -31,7 +29,6 @@ class TldListService
     public function __construct(
         private readonly HttpClientInterface $httpClient,
         private readonly ConfigRepository $configRepository,
-        private readonly EntityManagerInterface $entityManager,
         private readonly LoggerInterface $logger,
         #[Autowire('%kernel.project_dir%/resources/tlds-alpha-by-domain.txt')]
         private readonly string $bundledListPath,
@@ -40,11 +37,11 @@ class TldListService
     }
 
     /**
-     * Downloads the list unless it was refreshed in the last 30 days (or $force is set).
-     * As in phplist3 the sync time is stored before downloading, so a failing download is not retried
-     * on every call.
+     * Step 1 of a refresh. Returns a "skipped" result when the list was refreshed in the last 30 days (unless
+     * $force is set). Otherwise, records the attempt time and returns null; time is meant to be stored before
+     * downloading, so a failing download is not retried on every call.
      */
-    public function refresh(bool $force = false): TldRefreshResult
+    public function startRefresh(bool $force = false): ?TldRefreshResult
     {
         $stored = $this->storedTlds();
         $lastSync = (int) $this->configRepository->findValueByItem(ConfigOption::TldLastSync->value);
@@ -53,8 +50,14 @@ class TldListService
         }
 
         $this->saveConfig(ConfigOption::TldLastSync, (string) time());
-        $this->entityManager->flush();
 
+        return null;
+    }
+
+    /** Step 2 of a refresh: downloads and stores the list (not flushed, see startRefresh()). */
+    public function finishRefresh(): TldRefreshResult
+    {
+        $stored = $this->storedTlds();
         $remote = $this->fetchRemote();
         if ($remote !== null) {
             $this->storeList($remote);
@@ -166,7 +169,6 @@ class TldListService
     private function storeList(array $tlds): void
     {
         $this->saveConfig(ConfigOption::InternetTlds, implode('|', $tlds));
-        $this->entityManager->flush();
         $this->knownTlds = null;
     }
 

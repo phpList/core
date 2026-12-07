@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace PhpList\Core\Tests\Unit\Domain\Subscription\Service;
 
-use Doctrine\ORM\EntityManagerInterface;
 use PhpList\Core\Domain\Configuration\Model\Config;
 use PhpList\Core\Domain\Configuration\Repository\ConfigRepository;
 use PhpList\Core\Domain\Subscription\Model\Dto\TldRefreshResult;
@@ -18,7 +17,6 @@ use Symfony\Component\HttpClient\Response\MockResponse;
 class TldListServiceTest extends TestCase
 {
     private ConfigRepository&MockObject $configRepository;
-    private EntityManagerInterface&MockObject $entityManager;
     /** @var array<string, Config> */
     private array $configs = [];
     private string $bundled;
@@ -38,7 +36,6 @@ class TldListServiceTest extends TestCase
             ->willReturnCallback(function (Config $config): void {
                 $this->configs[$config->getKey()] = $config;
             });
-        $this->entityManager = $this->createMock(EntityManagerInterface::class);
     }
 
     protected function tearDown(): void
@@ -53,11 +50,15 @@ class TldListServiceTest extends TestCase
         return new TldListService(
             httpClient: new MockHttpClient($responses),
             configRepository: $this->configRepository,
-            entityManager: $this->entityManager,
             logger: new NullLogger(),
             bundledListPath: $this->bundled,
             sourceUrl: 'https://example.test/tlds.txt',
         );
+    }
+
+    private function refresh(TldListService $service, bool $force = false): TldRefreshResult
+    {
+        return $service->startRefresh($force) ?? $service->finishRefresh();
     }
 
     private function remoteList(int $count = 150): string
@@ -101,9 +102,8 @@ class TldListServiceTest extends TestCase
     public function testRefreshStoresDownloadedList(): void
     {
         $service = $this->service(new MockResponse($this->remoteList()));
-        $this->entityManager->expects($this->atLeastOnce())->method('flush');
 
-        $result = $service->refresh();
+        $result = $this->refresh($service);
 
         $this->assertSame(TldRefreshResult::SOURCE_REMOTE, $result->source);
         $this->assertSame(151, $result->count);
@@ -116,23 +116,23 @@ class TldListServiceTest extends TestCase
 
     public function testRefreshIsSkippedWhenDoneRecentlyUnlessForced(): void
     {
-        $this->service(new MockResponse($this->remoteList()))->refresh();
+        $this->refresh($this->service(new MockResponse($this->remoteList())));
 
-        $skipped = $this->service([])->refresh();
+        $skipped = $this->refresh($this->service([]));
         $this->assertSame(TldRefreshResult::SOURCE_SKIPPED, $skipped->source);
         $this->assertSame(151, $skipped->count);
 
-        $forced = $this->service(new MockResponse($this->remoteList(120)))->refresh(true);
+        $forced = $this->refresh($this->service(new MockResponse($this->remoteList(120))), true);
         $this->assertSame(TldRefreshResult::SOURCE_REMOTE, $forced->source);
         $this->assertSame(121, $forced->count);
     }
 
     public function testRefreshIsDueAgainAfterThirtyDays(): void
     {
-        $this->service(new MockResponse($this->remoteList()))->refresh();
+        $this->refresh($this->service(new MockResponse($this->remoteList())));
         $this->config('tld_last_sync')?->setValue((string) (time() - 2592001));
 
-        $result = $this->service(new MockResponse($this->remoteList(120)))->refresh();
+        $result = $this->refresh($this->service(new MockResponse($this->remoteList(120))));
 
         $this->assertSame(TldRefreshResult::SOURCE_REMOTE, $result->source);
         $this->assertSame(121, $result->count);
@@ -140,7 +140,7 @@ class TldListServiceTest extends TestCase
 
     public function testFailedDownloadSeedsBundledListWhenNothingStored(): void
     {
-        $result = $this->service(new MockResponse('', ['http_code' => 500]))->refresh();
+        $result = $this->refresh($this->service(new MockResponse('', ['http_code' => 500])));
 
         $this->assertSame(TldRefreshResult::SOURCE_BUNDLED, $result->source);
         $this->assertSame(3, $result->count);
@@ -150,10 +150,10 @@ class TldListServiceTest extends TestCase
 
     public function testFailedDownloadKeepsExistingList(): void
     {
-        $this->service(new MockResponse($this->remoteList()))->refresh();
+        $this->refresh($this->service(new MockResponse($this->remoteList())));
         $before = $this->stored('internet_tlds');
 
-        $result = $this->service(new MockResponse('', ['http_code' => 503]))->refresh(true);
+        $result = $this->refresh($this->service(new MockResponse('', ['http_code' => 503])), true);
 
         $this->assertSame(TldRefreshResult::SOURCE_KEPT, $result->source);
         $this->assertTrue($result->remoteFailed());
@@ -162,7 +162,7 @@ class TldListServiceTest extends TestCase
 
     public function testImplausiblyShortDownloadIsIgnored(): void
     {
-        $result = $this->service(new MockResponse("# Version\nCOM\nORG\n"))->refresh();
+        $result = $this->refresh($this->service(new MockResponse("# Version\nCOM\nORG\n")));
 
         $this->assertSame(TldRefreshResult::SOURCE_BUNDLED, $result->source);
         $this->assertSame('com|org|net', $this->stored('internet_tlds'));
@@ -170,7 +170,7 @@ class TldListServiceTest extends TestCase
 
     public function testSyncTimeIsStoredEvenWhenDownloadFails(): void
     {
-        $this->service(new MockResponse('', ['http_code' => 500]))->refresh();
+        $this->refresh($this->service(new MockResponse('', ['http_code' => 500])));
 
         $this->assertNotNull($this->stored('tld_last_sync'));
         $this->assertEqualsWithDelta(time(), (int) $this->stored('tld_last_sync'), 5);
