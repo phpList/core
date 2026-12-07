@@ -59,8 +59,9 @@ final class Version20251028092902MySqlUpdate extends AbstractPrefixedMigration
 
         // admintoken: a token without a value is useless
         $this->addSql('DELETE FROM phplist_admintoken WHERE value IS NULL');
-        $this->addSql('ALTER TABLE phplist_admintoken CHANGE adminid adminid INT DEFAULT NULL, CHANGE value value VARCHAR(255) NOT NULL');
-        $this->addSql('UPDATE phplist_admintoken t LEFT JOIN phplist_admin p ON t.adminid = p.id SET t.adminid = NULL WHERE t.adminid IS NOT NULL AND p.id IS NULL');
+        $this->addSql('ALTER TABLE phplist_admintoken CHANGE value value VARCHAR(255) NOT NULL');
+        // adminid stays NOT NULL, so tokens of administrators that no longer exist are removed
+        $this->addSql('DELETE t FROM phplist_admintoken t LEFT JOIN phplist_admin p ON t.adminid = p.id WHERE p.id IS NULL');
         $this->addSql('ALTER TABLE phplist_admintoken ADD CONSTRAINT FK_CB15D477B8ED4D93 FOREIGN KEY (adminid) REFERENCES phplist_admin (id) ON DELETE CASCADE');
         $this->addSql('CREATE INDEX IDX_CB15D477B8ED4D93 ON phplist_admintoken (adminid)');
 
@@ -124,8 +125,8 @@ final class Version20251028092902MySqlUpdate extends AbstractPrefixedMigration
         $this->renameOrCreateIndex($schema, 'phplist_linktrack_userclick', ['uidindex'], 'phplist_linktrack_userclick_uidindex', ['userid']);
 
         // list
-        $this->addSql("UPDATE phplist_list SET description = COALESCE(description, ''), active = COALESCE(active, 0), category = COALESCE(category, '') WHERE description IS NULL OR active IS NULL OR category IS NULL");
-        $this->addSql('ALTER TABLE phplist_list CHANGE description description VARCHAR(255) NOT NULL, CHANGE modified modified DATETIME NOT NULL, CHANGE active active TINYINT(1) NOT NULL, CHANGE category category VARCHAR(255) NOT NULL');
+        $this->addSql("UPDATE phplist_list SET active = COALESCE(active, 0) WHERE active IS NULL");
+        $this->addSql('ALTER TABLE phplist_list CHANGE modified modified DATETIME NOT NULL, CHANGE active active TINYINT(1) NOT NULL');
         $this->addSql('UPDATE phplist_list t LEFT JOIN phplist_admin p ON t.owner = p.id SET t.owner = NULL WHERE t.owner IS NOT NULL AND p.id IS NULL');
         $this->addSql('ALTER TABLE phplist_list ADD CONSTRAINT FK_A4CE8621CF60E67C FOREIGN KEY (owner) REFERENCES phplist_admin (id)');
         $this->addSql('CREATE INDEX IDX_A4CE8621CF60E67C ON phplist_list (owner)');
@@ -156,8 +157,8 @@ final class Version20251028092902MySqlUpdate extends AbstractPrefixedMigration
         $this->renameOrCreateIndex($schema, 'phplist_listuser', ['listidx'], 'phplist_listuser_listidx', ['listid']);
 
         // message
-        $this->addSql('UPDATE phplist_message SET htmlformatted = COALESCE(htmlformatted, 0), astext = COALESCE(astext, 0), ashtml = COALESCE(ashtml, 0), astextandhtml = COALESCE(astextandhtml, 0), aspdf = COALESCE(aspdf, 0), astextandpdf = COALESCE(astextandpdf, 0), viewed = COALESCE(viewed, 0), bouncecount = COALESCE(bouncecount, 0) WHERE htmlformatted IS NULL OR astext IS NULL OR ashtml IS NULL OR astextandhtml IS NULL OR aspdf IS NULL OR astextandpdf IS NULL OR viewed IS NULL OR bouncecount IS NULL');
-        $this->addSql('ALTER TABLE phplist_message CHANGE footer footer LONGTEXT DEFAULT NULL, CHANGE modified modified DATETIME NOT NULL, CHANGE userselection userselection LONGTEXT DEFAULT NULL, CHANGE htmlformatted htmlformatted TINYINT(1) NOT NULL, CHANGE astext astext INT DEFAULT 0 NOT NULL, CHANGE ashtml ashtml INT DEFAULT 0 NOT NULL, CHANGE astextandhtml astextandhtml INT DEFAULT 0 NOT NULL, CHANGE aspdf aspdf INT DEFAULT 0 NOT NULL, CHANGE astextandpdf astextandpdf INT DEFAULT 0 NOT NULL, CHANGE viewed viewed INT DEFAULT 0 NOT NULL, CHANGE bouncecount bouncecount INT DEFAULT 0 NOT NULL');
+        $this->addSql('UPDATE phplist_message SET htmlformatted = COALESCE(htmlformatted, 0), viewed = COALESCE(viewed, 0), bouncecount = COALESCE(bouncecount, 0) WHERE htmlformatted IS NULL OR viewed IS NULL OR bouncecount IS NULL');
+        $this->addSql('ALTER TABLE phplist_message CHANGE footer footer LONGTEXT DEFAULT NULL, CHANGE modified modified DATETIME NOT NULL, CHANGE userselection userselection LONGTEXT DEFAULT NULL, CHANGE htmlformatted htmlformatted TINYINT(1) NOT NULL, CHANGE viewed viewed INT DEFAULT 0 NOT NULL, CHANGE bouncecount bouncecount INT DEFAULT 0 NOT NULL');
         $this->addSql('UPDATE phplist_message t LEFT JOIN phplist_admin p ON t.owner = p.id SET t.owner = NULL WHERE t.owner IS NOT NULL AND p.id IS NULL');
         $this->addSql('UPDATE phplist_message t LEFT JOIN phplist_template p ON t.template = p.id SET t.template = NULL WHERE t.template IS NOT NULL AND p.id IS NULL');
         $this->addSql('ALTER TABLE phplist_message ADD CONSTRAINT FK_C5D81FCDCF60E67C FOREIGN KEY (owner) REFERENCES phplist_admin (id)');
@@ -316,7 +317,7 @@ final class Version20251028092902MySqlUpdate extends AbstractPrefixedMigration
         $this->addSql('ALTER TABLE phplist_admin_password_request CHANGE id_key id_key INT AUTO_INCREMENT NOT NULL');
         $this->addSql('ALTER TABLE phplist_admintoken DROP FOREIGN KEY FK_CB15D477B8ED4D93');
         $this->addSql('DROP INDEX IDX_CB15D477B8ED4D93 ON phplist_admintoken');
-        $this->addSql('ALTER TABLE phplist_admintoken CHANGE adminid adminid INT NOT NULL, CHANGE value value VARCHAR(255) DEFAULT NULL');
+        $this->addSql('ALTER TABLE phplist_admintoken CHANGE value value VARCHAR(255) DEFAULT NULL');
         $this->addSql('ALTER TABLE phplist_attachment CHANGE description description TEXT DEFAULT NULL');
         $this->addSql('ALTER TABLE phplist_bounce DROP INDEX phplist_bounce_statusidx, ADD INDEX statusidx (status(20))');
         $this->addSql('ALTER TABLE phplist_bounce CHANGE header header TEXT DEFAULT NULL, CHANGE data data MEDIUMBLOB DEFAULT NULL, CHANGE comment comment TEXT DEFAULT NULL');
@@ -352,7 +353,7 @@ final class Version20251028092902MySqlUpdate extends AbstractPrefixedMigration
         $this->addSql('ALTER TABLE phplist_linktrack_userclick RENAME INDEX phplist_linktrack_userclick_linkusermessageindex TO linkusermessageindex');
         $this->addSql('ALTER TABLE phplist_list DROP FOREIGN KEY FK_A4CE8621CF60E67C');
         $this->addSql('DROP INDEX IDX_A4CE8621CF60E67C ON phplist_list');
-        $this->addSql('ALTER TABLE phplist_list CHANGE description description TEXT DEFAULT NULL, CHANGE modified modified DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL, CHANGE active active TINYINT(1) DEFAULT NULL, CHANGE category category VARCHAR(255) DEFAULT \'\'');
+        $this->addSql('ALTER TABLE phplist_list CHANGE modified modified DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL, CHANGE active active TINYINT(1) DEFAULT NULL');
         $this->addSql('ALTER TABLE phplist_list RENAME INDEX phplist_list_nameidx TO nameidx');
         $this->addSql('ALTER TABLE phplist_list RENAME INDEX phplist_list_listorderidx TO listorderidx');
         $this->addSql('ALTER TABLE phplist_listmessage DROP FOREIGN KEY FK_83B22D7A31478478');
@@ -374,7 +375,7 @@ final class Version20251028092902MySqlUpdate extends AbstractPrefixedMigration
         $this->addSql('ALTER TABLE phplist_message DROP FOREIGN KEY FK_C5D81FCD97601F83');
         $this->addSql('DROP INDEX IDX_C5D81FCDCF60E67C ON phplist_message');
         $this->addSql('DROP INDEX IDX_C5D81FCD97601F83 ON phplist_message');
-        $this->addSql('ALTER TABLE phplist_message CHANGE modified modified DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL, CHANGE htmlformatted htmlformatted TINYINT(1) DEFAULT 0, CHANGE astext astext INT DEFAULT 0, CHANGE ashtml ashtml INT DEFAULT 0, CHANGE aspdf aspdf INT DEFAULT 0, CHANGE astextandhtml astextandhtml INT DEFAULT 0, CHANGE astextandpdf astextandpdf INT DEFAULT 0, CHANGE viewed viewed INT DEFAULT 0, CHANGE bouncecount bouncecount INT DEFAULT 0, CHANGE footer footer TEXT DEFAULT NULL, CHANGE userselection userselection TEXT DEFAULT NULL');
+        $this->addSql('ALTER TABLE phplist_message CHANGE modified modified DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL, CHANGE htmlformatted htmlformatted TINYINT(1) DEFAULT 0, CHANGE viewed viewed INT DEFAULT 0, CHANGE bouncecount bouncecount INT DEFAULT 0, CHANGE footer footer TEXT DEFAULT NULL, CHANGE userselection userselection TEXT DEFAULT NULL');
         $this->addSql('ALTER TABLE phplist_message RENAME INDEX phplist_message_uuididx TO uuididx');
         $this->addSql('ALTER TABLE phplist_message_attachment RENAME INDEX phplist_message_attachment_messageidx TO messageidx');
         $this->addSql('ALTER TABLE phplist_message_attachment RENAME INDEX phplist_message_attachment_messageattidx TO messageattidx');

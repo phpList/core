@@ -162,9 +162,9 @@ class CampaignProcessorMessageHandlerTest extends TestCase
             ->method('markExcludedSubscribers')
             ->with($campaign, $data, [5]);
 
-        $subscribers = ['a subscriber'];
+        $subscribers = [101];
         $this->subscriberProvider->expects($this->once())
-            ->method('getSubscribersForMessageOrLists')
+            ->method('getSubscriberIdsForMessageOrLists')
             ->with($data, $campaign, [5])
             ->willReturn($subscribers);
 
@@ -197,7 +197,7 @@ class CampaignProcessorMessageHandlerTest extends TestCase
         $this->messageDataLoader->method('__invoke')->willReturn([]);
         $this->precacheService->method('precacheMessage')->willReturn(true);
         $this->exclusionService->method('resolveExcludeListIds')->willReturn([]);
-        $this->subscriberProvider->method('getSubscribersForMessageOrLists')->willReturn([]);
+        $this->subscriberProvider->method('getSubscriberIdsForMessageOrLists')->willReturn([]);
 
         $this->sendingLoop->expects($this->once())
             ->method('run')
@@ -226,7 +226,7 @@ class CampaignProcessorMessageHandlerTest extends TestCase
         $this->messageDataLoader->method('__invoke')->willReturn([]);
         $this->precacheService->method('precacheMessage')->willReturn(true);
         $this->exclusionService->method('resolveExcludeListIds')->willReturn([]);
-        $this->subscriberProvider->method('getSubscribersForMessageOrLists')->willReturn([]);
+        $this->subscriberProvider->method('getSubscriberIdsForMessageOrLists')->willReturn([]);
 
         $this->sendingLoop->expects($this->once())
             ->method('run')
@@ -266,7 +266,7 @@ class CampaignProcessorMessageHandlerTest extends TestCase
         $this->entityManager->method('flush')->willThrowException($exception);
 
         $this->exclusionService->expects($this->never())->method('resolveExcludeListIds');
-        $this->subscriberProvider->expects($this->never())->method('getSubscribersForMessageOrLists');
+        $this->subscriberProvider->expects($this->never())->method('getSubscriberIdsForMessageOrLists');
         $this->sendingLoop->expects($this->never())->method('run');
         $this->messageStatusUpdater->expects($this->never())->method('update');
 

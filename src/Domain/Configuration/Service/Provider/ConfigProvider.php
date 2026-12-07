@@ -58,7 +58,7 @@ class ConfigProvider
         if (in_array($key, $this->booleanValues)) {
             throw new InvalidArgumentException('Key is a boolean value, use isEnabled instead');
         }
-        $cacheKey = 'cfg:' . $key->value;
+        $cacheKey = $this->cacheKey($key->value);
         $value = $this->cache->get($cacheKey);
         if ($value === null) {
             $value = $this->configRepository->findValueByItem($key->value);
@@ -88,6 +88,20 @@ class ConfigProvider
         return $value;
     }
 
+    /**
+     * PSR-6/PSR-16 reserve the characters {}()/\@: in cache keys, but config keys may contain them
+     * (e.g. "subscribemessage:1"). Such keys are hashed under a distinct prefix so they never collide
+     * with another config key (e.g. "subscribemessage.1").
+     */
+    private function cacheKey(string $configKey): string
+    {
+        if (preg_match('/[{}()\/\\\\@:]/', $configKey) === 1) {
+            return 'cfg-' . hash('sha256', $configKey);
+        }
+
+        return 'cfg.' . $configKey;
+    }
+
     public function getValueWithNamespace(ConfigOption|string $key): ?string
     {
         if ($key instanceof ConfigOption) {
@@ -95,7 +109,7 @@ class ConfigProvider
             $keyValue = $key->value;
         } else {
             $keyValue = $key;
-            $cacheKey = 'cfg:' . $keyValue;
+            $cacheKey = $this->cacheKey($keyValue);
             $full = $this->cache->get($cacheKey);
             if ($full === null) {
                 $full = $this->configRepository->findValueByItem($keyValue);

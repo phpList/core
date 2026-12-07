@@ -9,7 +9,7 @@ This document explains how to use the various mailer transports that are include
 
 ## Configuration
 
-The phpList core uses Symfony Mailer for sending emails. The mailer transport is configured using the `MAILER_DSN` environment variable, which is defined in `config/parameters.yml`.
+The phpList core uses Symfony Mailer for sending emails. The mailer transport is configured using the `MAILER_DSN` environment variable, which is set in `.env` (see `.env.dist`) and read by `config/parameters.yml`.
 
 ## Available Transports
 
@@ -18,7 +18,7 @@ The phpList core uses Symfony Mailer for sending emails. The mailer transport is
 To use Gmail as your email transport:
 
 ```
-# Using Gmail with OAuth (recommended)
+# Using Gmail with an app password
 MAILER_DSN=gmail://USERNAME:APP_PASSWORD@default
 
 # Using Gmail with SMTP
@@ -28,7 +28,7 @@ MAILER_DSN=smtp://USERNAME:PASSWORD@smtp.gmail.com:587
 Notes:
 - Replace `USERNAME` with your Gmail address
 - For OAuth setup, follow [Symfony Gmail documentation](https://symfony.com/doc/current/mailer.html#using-gmail-to-send-emails)
-- For the SMTP method, you may need to enable "Less secure app access" or use an App Password
+- For the SMTP method, use an App Password (Google no longer allows "Less secure app access")
 
 ### 2. Amazon SES
 
@@ -87,7 +87,7 @@ bin/console phplist:test-email recipient@example.com
 
 You can easily switch between different mailer transports by changing the `MAILER_DSN` environment variable. This can be done in several ways:
 
-1. Edit the `config/parameters.yml` file directly
+1. Edit the `.env` file
 2. Set the environment variable in your server configuration
 3. Set the environment variable before running a command:
    ```bash

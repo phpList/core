@@ -22,7 +22,7 @@ class DirectoryListingServiceTest extends TestCase
 
     protected function tearDown(): void
     {
-        foreach (glob($this->realPath . '/*') ?: [] as $entry) {
+        foreach (glob($this->realPath . '/{,.}[!.]*', GLOB_BRACE) ?: [] as $entry) {
             is_dir($entry) ? rmdir($entry) : unlink($entry);
         }
         rmdir($this->realPath);
@@ -97,6 +97,19 @@ class DirectoryListingServiceTest extends TestCase
         $entries = $service->list('uploads', $this->realPath);
 
         self::assertSame([], $entries);
+    }
+
+    public function testListExcludesHiddenFilesAndDirectories(): void
+    {
+        file_put_contents($this->realPath . '/.gitkeep', '');
+        mkdir($this->realPath . '/.hidden-folder');
+        file_put_contents($this->realPath . '/visible.txt', 'x');
+
+        $service = new DirectoryListingService();
+        $entries = $service->list('uploads', $this->realPath);
+
+        self::assertCount(1, $entries);
+        self::assertSame('visible.txt', $entries[0]->name);
     }
 
     public function testListThrowsRuntimeExceptionWhenDirectoryCannotBeRead(): void

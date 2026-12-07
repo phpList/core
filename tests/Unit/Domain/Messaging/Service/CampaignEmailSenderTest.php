@@ -103,7 +103,32 @@ class CampaignEmailSenderTest extends TestCase
 
         $this->userMessage->expects($this->once())->method('setStatus')->with(UserMessageStatus::Sent);
 
-        $this->sender->send($this->campaign, $this->subscriber, $this->userMessage, $this->precached);
+        $this->assertTrue($this->sender->send(
+            $this->campaign,
+            $this->subscriber,
+            $this->userMessage,
+            $this->precached,
+        ));
+    }
+
+    public function testSendKeepsTheRecipientSentWhenOnlyTheStatisticsCounterFails(): void
+    {
+        $email = (new Email())->to('test@example.com')->subject('s')->text('x');
+        $this->campaignEmailBuilder->method('buildCampaignEmail')->willReturn([$email, OutputFormat::Text]);
+        $this->messageRepository->method('incrementSentCounts')->willThrowException(new Exception('counter failed'));
+
+        // the mail went out: the recipient must stay `sent`, otherwise the retry would send it a second time
+        $this->userMessage->expects($this->once())->method('setStatus')->with(UserMessageStatus::Sent);
+        $this->logger->expects($this->once())->method('error')
+            ->with('Could not update the sent counters of the campaign', $this->anything());
+        $this->logger->expects($this->never())->method('warning');
+
+        $this->assertTrue($this->sender->send(
+            $this->campaign,
+            $this->subscriber,
+            $this->userMessage,
+            $this->precached,
+        ));
     }
 
     public function testSendMarksExcludedWhenBuilderReturnsNullAndSubscriberBlacklisted(): void
@@ -173,7 +198,7 @@ class CampaignEmailSenderTest extends TestCase
         $this->sender->send($this->campaign, $this->subscriber, $this->userMessage, $this->precached);
     }
 
-    public function testSendMarksNotSentAndLogsOnGenericFailureWithoutRethrowing(): void
+    public function testSendResetsToTodoLogsAndReportsFailureOnGenericFailureWithoutRethrowing(): void
     {
         $email = (new Email())->to('test@example.com')->subject('s')->text('x');
         $this->campaignEmailBuilder->method('buildCampaignEmail')->willReturn([$email, OutputFormat::Text]);
@@ -181,13 +206,19 @@ class CampaignEmailSenderTest extends TestCase
         $exception = new Exception('boom');
         $this->rateLimitedCampaignMailer->method('send')->willThrowException($exception);
 
-        $this->userMessage->expects($this->once())->method('setStatus')->with(UserMessageStatus::NotSent);
+        // back to to-do (not `not sent`), so the next run tries the recipient again
+        $this->userMessage->expects($this->once())->method('setStatus')->with(UserMessageStatus::Todo);
 
         $this->logger->expects($this->once())
             ->method('error')
             ->with('boom', ['subscriber_id' => 1, 'campaign_id' => 123]);
 
-        $this->sender->send($this->campaign, $this->subscriber, $this->userMessage, $this->precached);
+        $this->assertFalse($this->sender->send(
+            $this->campaign,
+            $this->subscriber,
+            $this->userMessage,
+            $this->precached,
+        ));
     }
 
     public function testHandleInvalidEmailMarksStatusUnconfirmsAndRecordsHistory(): void

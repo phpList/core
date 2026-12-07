@@ -60,7 +60,8 @@ class DirectoryListingService
 
     private function createEntry(string $directory, string $realPath, string $item): ?DirectoryEntryDto
     {
-        if ($item === '.' || $item === '..') {
+        // Skips ".", ".." and hidden entries such as .gitkeep.
+        if (str_starts_with($item, '.')) {
             return null;
         }
 

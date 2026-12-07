@@ -247,6 +247,29 @@ class TemplateImageEmbedderTest extends TestCase
         $this->assertSame([], $embedder->attachment);
     }
 
+    public function testTemplateImageLookupsAreRememberedUntilReset(): void
+    {
+        $this->configProvider->method('getValue')->willReturnMap([
+            [ConfigOption::SystemMessageTemplate, '0'],
+            [ConfigOption::Website, 'https://example.com'],
+            [ConfigOption::UploadImageRoot, $this->documentRoot . '/upload/'],
+            [ConfigOption::PageRoot, '/'],
+        ]);
+
+        // two lookups for the first run (one per distinct image, misses included), two more after reset()
+        $this->templateImageRepository->expects($this->exactly(4))
+            ->method('findByTemplateIdAndFilename')
+            ->willReturn(null);
+
+        $html = '<img src="/a/one.jpg"><img src="/a/two.jpg"><img src="/a/one.jpg">';
+        $embedder = $this->createEmbedder();
+        $embedder($html, 1);
+        $embedder($html, 1);
+        $embedder->reset();
+        $embedder($html, 1);
+        $embedder($html, 1);
+    }
+
     public function testUnknownExtensionIsIgnored(): void
     {
         $this->configProvider->method('getValue')->willReturnMap([

@@ -119,7 +119,7 @@ final class ConfigProviderTest extends TestCase
     public function testGetValueReturnsFromCacheWhenPresent(): void
     {
         $key = $this->pickNonBooleanCase();
-        $cacheKey = 'cfg:' . $key->value;
+        $cacheKey = 'cfg.' . $key->value;
 
         $this->cache
             ->expects($this->once())
@@ -137,7 +137,7 @@ final class ConfigProviderTest extends TestCase
     public function testGetValueLoadsFromRepoAndCachesWhenCacheMiss(): void
     {
         $key = $this->pickNonBooleanCase();
-        $cacheKey = 'cfg:' . $key->value;
+        $cacheKey = 'cfg.' . $key->value;
 
         $this->cache
             ->expects($this->once())
@@ -165,7 +165,7 @@ final class ConfigProviderTest extends TestCase
     public function testGetValueFallsBackToDefaultConfigsWhenNoCacheAndNoRepo(): void
     {
         $key = $this->pickNonBooleanCase();
-        $cacheKey = 'cfg:' . $key->value;
+        $cacheKey = 'cfg.' . $key->value;
 
         $this->cache
             ->expects($this->once())
@@ -202,7 +202,7 @@ final class ConfigProviderTest extends TestCase
     public function testGetValueReturnsNullWhenNoCacheNoRepoNoDefault(): void
     {
         $key = $this->pickNonBooleanCase();
-        $cacheKey = 'cfg:' . $key->value;
+        $cacheKey = 'cfg.' . $key->value;
 
         $this->cache->expects($this->once())->method('get')->with($cacheKey)->willReturn(null);
         $this->repo->expects($this->once())->method('findValueByItem')->with($key->value)->willReturn(null);
@@ -230,8 +230,8 @@ final class ConfigProviderTest extends TestCase
         $this->cache
             ->method('get')
             ->willReturnMap([
-                ['cfg:subscribemessage:1', null],
-                ['cfg:subscribemessage', 'PARENT'],
+                ['cfg-' . hash('sha256', 'subscribemessage:1'), null],
+                ['cfg.subscribemessage', 'PARENT'],
             ]);
 
         $this->repo
@@ -265,5 +265,27 @@ final class ConfigProviderTest extends TestCase
             'https://lists.example.org/lists/?p=subscribe&d=example.org',
             $this->provider->getValue(ConfigOption::SubscribeUrl)
         );
+    }
+
+    public function testCacheKeysDoNotCollideForKeysDifferingInReservedCharacters(): void
+    {
+        /** @var array<string, mixed> $store */
+        $store = [];
+        $cache = $this->createMock(CacheInterface::class);
+        $cache->method('get')->willReturnCallback(function (string $k) use (&$store) {
+            return $store[$k] ?? null;
+        });
+        $cache->method('set')->willReturnCallback(function (string $k, $v) use (&$store) {
+            $store[$k] = $v;
+            return true;
+        });
+        $this->repo->method('findValueByItem')->willReturnMap([
+            ['subscribemessage:1', 'COLON'],
+            ['subscribemessage.1', null],
+        ]);
+        $provider = new ConfigProvider($this->repo, $cache, $this->defaults, 300);
+
+        $this->assertSame('COLON', $provider->getValueWithNamespace('subscribemessage:1'));
+        $this->assertNull($provider->getValueWithNamespace('subscribemessage.1'));
     }
 }

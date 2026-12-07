@@ -4,7 +4,7 @@ This document explains how to use the asynchronous email sending functionality i
 
 ## Overview
 
-phpList now supports sending emails asynchronously using Symfony Messenger. This means that when you send an email, it is queued for delivery rather than being sent immediately. This has several benefits:
+phpList supports sending emails asynchronously using Symfony Messenger. This means that when you send an email, it is queued for delivery rather than being sent immediately. This has several benefits:
 
 1. **Improved Performance**: Your application doesn't have to wait for the email to be sent before continuing execution
 2. **Better Reliability**: If the email server is temporarily unavailable, the message remains in the queue and will be retried automatically
@@ -12,12 +12,12 @@ phpList now supports sending emails asynchronously using Symfony Messenger. This
 
 ## Configuration
 
-The asynchronous email functionality is configured in `config/packages/messenger.yaml` and uses the `MESSENGER_TRANSPORT_DSN` environment variable defined in `config/parameters.yml`.
+The asynchronous email functionality is configured in `config/packages/messenger.yaml` and uses the `MESSENGER_TRANSPORT_DSN` environment variable (set in `.env`, see `.env.dist`).
 
 By default, the system uses Doctrine (database) as the transport for queued messages:
 
-```yaml
-env(MESSENGER_TRANSPORT_DSN): 'doctrine://default?auto_setup=true'
+```dotenv
+MESSENGER_TRANSPORT_DSN=doctrine://default?auto_setup=true
 ```
 
 You can change this to use other transports supported by Symfony Messenger, such as:
@@ -104,5 +104,5 @@ If emails are not being sent:
 
 1. Make sure the messenger worker is running
 2. Check for failed messages using `bin/console messenger:failed:show`
-3. Verify your mailer configuration in `config/parameters.yml`
+3. Verify your mailer configuration (`MAILER_DSN` in `.env`)
 4. Try sending an email synchronously to test the mailer configuration

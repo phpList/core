@@ -46,12 +46,13 @@ class SubscriberCsvImporter
         private readonly MessageBusInterface $messageBus,
         private readonly SubscriberHistoryManager $subscriberHistoryManager,
         private readonly UserBlacklistRepository $blacklistRepository,
+        private readonly EmailTldValidator $emailTldValidator,
     ) {
     }
 
     /**
      * Import subscribers from a CSV file.
-     * @return array Import statistics
+     * @return array Import statistics: created, updated, skipped, blacklisted, invalid_email, failed, errors
      * @throws CouldNotReadUploadedFileException
      */
     public function importFromCsv(
@@ -65,6 +66,8 @@ class SubscriberCsvImporter
             'skipped' => 0,
             'blacklisted' => 0,
             'invalid_email' => 0,
+            // operational failures (e.g. an unknown list, a database error), as opposed to rows skipped as bad data
+            'failed' => 0,
             'errors' => [],
         ];
 
@@ -101,6 +104,7 @@ class SubscriberCsvImporter
                         ['%email%' => $dto->email, '%error%' => $e->getMessage()]
                     );
                     $stats['skipped']++;
+                    $stats['failed']++;
                 }
             }
 
@@ -113,6 +117,7 @@ class SubscriberCsvImporter
                 'General import error: %error%',
                 ['%error%' => $e->getMessage()]
             );
+            $stats['failed']++;
         }
 
         return $stats;
@@ -230,7 +235,7 @@ class SubscriberCsvImporter
         SubscriberImportOptions $options,
         array &$stats
     ): bool {
-        if (!filter_var($dto->email, FILTER_VALIDATE_EMAIL)) {
+        if (!filter_var($dto->email, FILTER_VALIDATE_EMAIL) || !$this->emailTldValidator->hasKnownTld($dto->email)) {
             if ($options->skipInvalidEmail) {
                 $stats['skipped']++;
                 $stats['invalid_email']++;
@@ -266,7 +271,7 @@ class SubscriberCsvImporter
         ImportSubscriberDto $dto,
         bool $addedNewSubscriberToList
     ): ?SubscriptionConfirmationMessage {
-        if ($dto->sendConfirmation && $addedNewSubscriberToList) {
+        if ($options->notify && $dto->sendConfirmation && $addedNewSubscriberToList) {
             return new SubscriptionConfirmationMessage(
                 email: $subscriber->getEmail(),
                 uniqueId: $subscriber->getUniqueId(),

@@ -42,7 +42,7 @@ class SubscriberList implements DomainModel, Identity, CreationDate, Modificatio
     #[ORM\Column(name: 'rssfeed', type: 'string', length: 255, nullable: true)]
     private ?string $rssFeed = null;
 
-    #[ORM\Column(nullable: true)]
+    #[ORM\Column(type: 'text', nullable: true)]
     private ?string $description = null;
 
     #[ORM\Column(name: 'entered', type: 'datetime', nullable: true)]

@@ -100,6 +100,70 @@ class SubscriberRepository extends AbstractRepository implements PaginatableRepo
     }
 
     /**
+     * Id and email of the sendable subscribers of a list, as plain rows rather than entities, so that a large
+     * campaign can resolve its recipients without hydrating every Subscriber at once.
+     *
+     * @return array<int, array{id: int, email: string}>
+     */
+    public function getSendableSubscriberIdentitiesBySubscribedListId(int $listId): array
+    {
+        return $this->createQueryBuilder('s')
+            ->select('s.id AS id', 's.email AS email')
+            ->innerJoin('s.subscriptions', 'subscription')
+            ->innerJoin('subscription.subscriberList', 'list')
+            ->where('list.id = :listId')
+            ->andWhere('s.confirmed = :confirmed')
+            ->andWhere('s.disabled = :disabled')
+            ->setParameter('listId', $listId)
+            ->setParameter('confirmed', true)
+            ->setParameter('disabled', false)
+            ->getQuery()
+            ->getArrayResult();
+    }
+
+    /**
+     * Emails of all subscribers on any of the given lists, regardless of confirmed/disabled status.
+     *
+     * @param int[] $listIds
+     * @return string[]
+     */
+    public function getEmailsBySubscribedListIds(array $listIds): array
+    {
+        if ($listIds === []) {
+            return [];
+        }
+
+        $rows = $this->createQueryBuilder('s')
+            ->select('DISTINCT s.email AS email')
+            ->innerJoin('s.subscriptions', 'subscription')
+            ->innerJoin('subscription.subscriberList', 'list')
+            ->where('list.id IN (:listIds)')
+            ->setParameter('listIds', $listIds)
+            ->getQuery()
+            ->getArrayResult();
+
+        return array_column($rows, 'email');
+    }
+
+    /**
+     * @param int[] $ids
+     * @return array<int, Subscriber> Subscribers keyed by id
+     */
+    public function findByIds(array $ids): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+
+        $subscribers = [];
+        foreach ($this->findBy(['id' => $ids]) as $subscriber) {
+            $subscribers[$subscriber->getId()] = $subscriber;
+        }
+
+        return $subscribers;
+    }
+
+    /**
      * Returns all subscribers on any of the given lists, regardless of confirmed/disabled
      * status - used to resolve campaign exclude-lists, where membership alone is enough
      * to suppress a send.
@@ -242,21 +306,17 @@ class SubscriberRepository extends AbstractRepository implements PaginatableRepo
 
     private function applyTimeFilter(SubscriberFilter $filter, QueryBuilder $queryBuilder): void
     {
-        if ($filter->getCreatedDateFrom() !== null) {
-            $queryBuilder->andWhere('subscriber.createdAt > :createdAtFrom')
-                ->setParameter('createdAtFrom', $filter->getCreatedDateFrom());
-        }
-        if ($filter->getCreatedDateTo() !== null) {
-            $queryBuilder->andWhere('subscriber.createdAt < :createdAtTo')
-                ->setParameter('createdAtTo', $filter->getCreatedDateTo());
-        }
-        if ($filter->getUpdatedDateFrom() !== null) {
-            $queryBuilder->andWhere('subscriber.updatedAt > :updatedAtFrom')
-                ->setParameter('updatedAtFrom', $filter->getUpdatedDateFrom());
-        }
-        if ($filter->getUpdatedDateTo() !== null) {
-            $queryBuilder->andWhere('subscriber.updatedAt < :updatedAtTo')
-                ->setParameter('updatedAtTo', $filter->getUpdatedDateTo());
+        $bounds = [
+            ['subscriber.createdAt > :createdAtFrom', 'createdAtFrom', $filter->getCreatedDateFrom()],
+            ['subscriber.createdAt < :createdAtTo', 'createdAtTo', $filter->getCreatedDateTo()],
+            ['subscriber.updatedAt > :updatedAtFrom', 'updatedAtFrom', $filter->getUpdatedDateFrom()],
+            ['subscriber.updatedAt < :updatedAtTo', 'updatedAtTo', $filter->getUpdatedDateTo()],
+        ];
+
+        foreach ($bounds as [$condition, $parameter, $value]) {
+            if ($value !== null) {
+                $queryBuilder->andWhere($condition)->setParameter($parameter, $value);
+            }
         }
     }
 

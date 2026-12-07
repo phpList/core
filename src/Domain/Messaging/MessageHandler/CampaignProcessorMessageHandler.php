@@ -117,17 +117,17 @@ class CampaignProcessorMessageHandler
         // Campaign was already atomically claimed into Prepared status above.
         $excludeListIds = $this->exclusionService->resolveExcludeListIds($loadedMessageData);
         $this->exclusionService->markExcludedSubscribers($campaign, $data, $excludeListIds);
-        $subscribers = $this->subscriberProvider->getSubscribersForMessageOrLists(
+        $subscriberIds = $this->subscriberProvider->getSubscriberIdsForMessageOrLists(
             $data,
             $campaign,
             $excludeListIds
         );
 
-        $this->logger->info('Subscribers: ' . count($subscribers));
+        $this->logger->info('Subscribers: ' . count($subscriberIds));
 
         $this->messageStatusUpdater->update($campaign, MessageStatus::InProcess);
 
-        $stoppedEarly = $this->sendingLoop->run($campaign, $subscribers, $cacheKey);
+        $stoppedEarly = $this->sendingLoop->run($campaign, $subscriberIds, $cacheKey);
 
         if ($stoppedEarly && $this->requeueHandler->handle($campaign)) {
             $this->entityManager->flush();

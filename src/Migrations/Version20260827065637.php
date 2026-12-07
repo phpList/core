@@ -40,19 +40,6 @@ final class Version20260827065637 extends AbstractPrefixedMigration
         $this->addSql('DELETE t FROM phplist_admin_attribute t INNER JOIN phplist_adminattribute p ON t.adminattributeid = p.id WHERE p.name IS NULL');
         $this->addSql('DELETE FROM phplist_adminattribute WHERE name IS NULL');
         $this->addSql('ALTER TABLE phplist_adminattribute CHANGE name name VARCHAR(255) NOT NULL');
-        // MariaDB < 10.2 and MySQL 5.6 refuse to change the nullability of a column used by a foreign key
-        // (error 1832), so the key added by Version20251028092902MySqlUpdate is dropped and re-added around it
-        $this->addSql('DELETE FROM phplist_admintoken WHERE adminid IS NULL');
-        $adminTokenTable = $this->getPrefixedTableName('phplist_admintoken');
-        $hasAdminTokenForeignKey = $schema->hasTable($adminTokenTable)
-            && $schema->getTable($adminTokenTable)->hasForeignKey('FK_CB15D477B8ED4D93');
-        if ($hasAdminTokenForeignKey) {
-            $this->addSql('ALTER TABLE phplist_admintoken DROP FOREIGN KEY FK_CB15D477B8ED4D93');
-        }
-        $this->addSql('ALTER TABLE phplist_admintoken CHANGE adminid adminid INT NOT NULL');
-        if ($hasAdminTokenForeignKey) {
-            $this->addSql('ALTER TABLE phplist_admintoken ADD CONSTRAINT FK_CB15D477B8ED4D93 FOREIGN KEY (adminid) REFERENCES phplist_admin (id) ON DELETE CASCADE');
-        }
         $this->addSql('ALTER TABLE phplist_config CHANGE item item VARCHAR(35) NOT NULL');
 
         // linktrack: `messageid` is the unnamed unique (messageid, userid, url) index of old installs
@@ -62,7 +49,7 @@ final class Version20260827065637 extends AbstractPrefixedMigration
         $this->ensureIndex($schema, 'phplist_linktrack', 'phplist_linktrack_miduidurlindex', ['messageid', 'userid', 'url'], true);
 
         $this->addSql("UPDATE phplist_list SET name = '' WHERE name IS NULL");
-        $this->addSql('ALTER TABLE phplist_list CHANGE name name VARCHAR(255) NOT NULL, CHANGE description description VARCHAR(255) DEFAULT NULL, CHANGE category category VARCHAR(255) DEFAULT NULL');
+        $this->addSql('ALTER TABLE phplist_list CHANGE name name VARCHAR(255) NOT NULL, CHANGE description description LONGTEXT DEFAULT NULL, CHANGE category category VARCHAR(255) DEFAULT NULL');
 
         // message: phplist_message_statusidx (added by Version20260820120000) is kept, it is mapped on Message
         $this->addSql('UPDATE phplist_message SET subject = COALESCE(subject, \'(no subject)\'), fromfield = COALESCE(fromfield, \'\'), tofield = COALESCE(tofield, \'\'), replyto = COALESCE(replyto, \'\'), processed = COALESCE(processed, 0), astext = COALESCE(astext, 0), ashtml = COALESCE(ashtml, 0), astextandhtml = COALESCE(astextandhtml, 0), aspdf = COALESCE(aspdf, 0), astextandpdf = COALESCE(astextandpdf, 0)');
@@ -109,16 +96,15 @@ final class Version20260827065637 extends AbstractPrefixedMigration
         $this->addSql('CREATE UNIQUE INDEX loginname ON phplist_admin (loginname)');
         $this->addSql('CREATE INDEX phplist_admin_loginnameidx ON phplist_admin (loginname)');
         $this->addSql('ALTER TABLE phplist_adminattribute CHANGE name name VARCHAR(255) DEFAULT NULL');
-        $this->addSql('ALTER TABLE phplist_admintoken CHANGE adminid adminid INT DEFAULT NULL');
         $this->addSql('ALTER TABLE phplist_config CHANGE item item VARCHAR(35) DEFAULT \'\' NOT NULL');
         $this->addSql('DROP INDEX phplist_linktrack_latestclickindex ON phplist_linktrack');
         $this->addSql('DROP INDEX phplist_linktrack_miduidurlindex ON phplist_linktrack');
         $this->addSql('ALTER TABLE phplist_linktrack CHANGE forward forward TEXT DEFAULT NULL');
         $this->addSql('CREATE UNIQUE INDEX messageid ON phplist_linktrack (messageid, userid, url)');
         $this->addSql('CREATE INDEX phplist_linktrack_miduidurlindex ON phplist_linktrack (messageid, userid, url)');
-        $this->addSql('ALTER TABLE phplist_list CHANGE name name VARCHAR(255) DEFAULT NULL, CHANGE description description VARCHAR(255) NOT NULL, CHANGE category category VARCHAR(255) NOT NULL');
+        $this->addSql('ALTER TABLE phplist_list CHANGE name name VARCHAR(255) DEFAULT NULL, CHANGE description description TEXT DEFAULT NULL, CHANGE category category VARCHAR(255) DEFAULT \'\'');
         $this->addSql('DROP INDEX phplist_message_sentidx ON phplist_message');
-        $this->addSql('ALTER TABLE phplist_message CHANGE astext astext INT DEFAULT 0 NOT NULL, CHANGE ashtml ashtml INT DEFAULT 0 NOT NULL, CHANGE aspdf aspdf INT DEFAULT 0 NOT NULL, CHANGE astextandhtml astextandhtml INT DEFAULT 0 NOT NULL, CHANGE astextandpdf astextandpdf INT DEFAULT 0 NOT NULL, CHANGE processed processed INT DEFAULT 0, CHANGE subject subject VARCHAR(255) CHARACTER SET utf8mb4 DEFAULT \'(no subject)\' NOT NULL COLLATE `utf8mb4_general_ci`, CHANGE message message LONGTEXT CHARACTER SET utf8mb4 DEFAULT NULL COLLATE `utf8mb4_general_ci`, CHANGE textmessage textmessage LONGTEXT CHARACTER SET utf8mb4 DEFAULT NULL COLLATE `utf8mb4_general_ci`, CHANGE fromfield fromfield VARCHAR(255) DEFAULT NULL, CHANGE tofield tofield VARCHAR(255) DEFAULT NULL, CHANGE replyto replyto VARCHAR(255) DEFAULT NULL');
+        $this->addSql('ALTER TABLE phplist_message CHANGE astext astext INT DEFAULT 0, CHANGE ashtml ashtml INT DEFAULT 0, CHANGE aspdf aspdf INT DEFAULT 0, CHANGE astextandhtml astextandhtml INT DEFAULT 0, CHANGE astextandpdf astextandpdf INT DEFAULT 0, CHANGE processed processed INT DEFAULT 0, CHANGE subject subject VARCHAR(255) CHARACTER SET utf8mb4 DEFAULT \'(no subject)\' NOT NULL COLLATE `utf8mb4_general_ci`, CHANGE message message LONGTEXT CHARACTER SET utf8mb4 DEFAULT NULL COLLATE `utf8mb4_general_ci`, CHANGE textmessage textmessage LONGTEXT CHARACTER SET utf8mb4 DEFAULT NULL COLLATE `utf8mb4_general_ci`, CHANGE fromfield fromfield VARCHAR(255) DEFAULT NULL, CHANGE tofield tofield VARCHAR(255) DEFAULT NULL, CHANGE replyto replyto VARCHAR(255) DEFAULT NULL');
         $this->addSql('ALTER TABLE phplist_messagedata CHANGE name name VARCHAR(100) DEFAULT \'\' NOT NULL');
         $this->addSql('ALTER TABLE phplist_subscribepage CHANGE title title VARCHAR(255) DEFAULT NULL');
         $this->addSql('ALTER TABLE phplist_subscribepage_data CHANGE name name VARCHAR(100) DEFAULT \'\' NOT NULL');

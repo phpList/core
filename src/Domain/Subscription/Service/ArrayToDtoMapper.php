@@ -9,9 +9,19 @@ use PhpList\Core\Domain\Subscription\Model\Dto\ImportSubscriberDto;
 class ArrayToDtoMapper
 {
     private const FK_HEADER = 'foreignkey';
+    private const HTML_EMAIL_HEADER = 'htmlemail';
+    private const EXTRA_DATA_HEADER = 'extradata';
     // 'blacklisted' stays a known header so the column is ignored instead of becoming an attribute
     private const KNOWN_HEADERS = [
-        'email', 'confirmed', 'blacklisted', 'html_email', 'disabled', 'extra_data', 'foreignkey',
+        'email', 'confirmed', 'blacklisted', 'disabled',
+        self::HTML_EMAIL_HEADER,
+        self::EXTRA_DATA_HEADER,
+        self::FK_HEADER,
+    ];
+
+    private const LEGACY_HEADERS = [
+        'html_email' => self::HTML_EMAIL_HEADER,
+        'extra_data' => self::EXTRA_DATA_HEADER,
     ];
 
     public function map(array $row): ImportSubscriberDto
@@ -32,9 +42,9 @@ class ArrayToDtoMapper
         return new ImportSubscriberDto(
             email: $email,
             confirmed: filter_var($normalizedRow['confirmed'] ?? false, FILTER_VALIDATE_BOOLEAN),
-            htmlEmail: filter_var($normalizedRow['html_email'] ?? false, FILTER_VALIDATE_BOOLEAN),
+            htmlEmail: filter_var($normalizedRow[self::HTML_EMAIL_HEADER] ?? false, FILTER_VALIDATE_BOOLEAN),
             disabled: filter_var($normalizedRow['disabled'] ?? false, FILTER_VALIDATE_BOOLEAN),
-            extraData: $normalizedRow['extra_data'] ?? null,
+            extraData: $normalizedRow[self::EXTRA_DATA_HEADER] ?? null,
             extraAttributes: $extraAttributes,
             foreignKey: $foreignKey ?? null,
         );
@@ -44,7 +54,13 @@ class ArrayToDtoMapper
     {
         $normalizedRow = [];
         foreach ($row as $key => $value) {
-            $normalizedRow[strtolower((string)$key)] = is_string($value) ? trim($value) : $value;
+            $name = strtolower((string)$key);
+            $name = self::LEGACY_HEADERS[$name] ?? $name;
+            if (isset($normalizedRow[$name]) && $name !== strtolower((string)$key)) {
+                // the project name was given as well and wins over the legacy one
+                continue;
+            }
+            $normalizedRow[$name] = is_string($value) ? trim($value) : $value;
         }
 
         return $normalizedRow;

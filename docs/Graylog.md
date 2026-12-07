@@ -7,18 +7,18 @@ in both environments.
 ## Enabling it
 
 1. In `config/config_prod.yml`, uncomment the `graylog` handler under `monolog.handlers`.
-   It sends `error`-level and above logs, using the `graylog_host` and `graylog_port`
+   It sends `error`-level and above logs, using the `graylog.host` and `graylog.port`
    parameters from `config/parameters.yml` (defaults: `graylog.phplist.local:12201`).
 2. In `config/config_dev.yml`, uncomment the `graylog` handler to also log in
    development. It sends every level except the `event` channel.
-3. Update `graylog_host` and `graylog_port` in `config/parameters.yml` to point at
+3. Update `graylog.host` and `graylog.port` in `config/parameters.yml` to point at
    your Graylog server.
 
 ```yaml
 # config/parameters.yml
 parameters:
-    graylog_host: 'graylog.example.com'
-    graylog_port: 12201
+    graylog.host: 'graylog.example.com'
+    graylog.port: 12201
 ```
 
 ## Graylog server setup
@@ -30,7 +30,7 @@ Your Graylog server needs a GELF UDP input to receive these logs:
 3. Configure it with:
    - Title: phpList Core
    - Bind address: `0.0.0.0` (listen on all interfaces)
-   - Port: `12201` (or whatever you set as `graylog_port`)
+   - Port: `12201` (or whatever you set as `graylog.port`)
 4. Click "Save".
 
 ## Testing the integration

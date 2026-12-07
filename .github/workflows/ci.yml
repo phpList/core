@@ -46,7 +46,8 @@ jobs:
       - name: Install Symfony CLI
         run: |
           curl -sS https://get.symfony.com/cli/installer | bash
-          mv $HOME/.symfony*/bin/symfony /usr/local/bin/symfony
+          echo "$HOME/.config/symfony-cli/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.config/symfony-cli/bin:$PATH"
           symfony version
       - name: Start mysql service
         run: sudo /etc/init.d/mysql start
@@ -65,6 +66,8 @@ jobs:
           restore-keys: ${{ runner.os }}-composer-
       - name: Install Composer dependencies
         run: composer install --no-progress --prefer-dist --optimize-autoloader
+      - name: Check Symfony requirements
+        run: vendor/bin/requirements-checker
       - name: Validating composer.json
         run: composer validate --no-check-all --no-check-lock --strict;
       - name: Linting all php files
