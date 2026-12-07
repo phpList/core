@@ -38,8 +38,8 @@ class SubscriberBlacklistService
      */
     public function blacklist(Subscriber $subscriber, string $reason): void
     {
+        // flag and blacklist entry are persisted together
         $subscriber->setBlacklisted(true);
-        $this->entityManager->flush();
         $userBlacklist = $this->blacklistManager->addEmailToBlacklist($subscriber->getEmail(), $reason);
         $this->entityManager->flush();
 

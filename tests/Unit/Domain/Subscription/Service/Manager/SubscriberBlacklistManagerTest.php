@@ -68,16 +68,14 @@ class SubscriberBlacklistManagerTest extends TestCase
 
     public function testAddEmailToBlacklistDoesNotAddIfAlreadyBlacklisted(): void
     {
-        $this->subscriberRepository
-            ->expects($this->once())
-            ->method('isEmailBlacklisted')
-            ->with('already@blacklisted.com')
-            ->willReturn(true);
-
+        // the subscriber flag is irrelevant: only the blacklist row counts
+        $this->subscriberRepository->expects($this->never())->method('isEmailBlacklisted');
+        $existing = $this->createMock(UserBlacklist::class);
         $this->userBlacklistRepository
             ->expects($this->once())
-            ->method('findBlacklistInfoByEmail')
-            ->willReturn($this->createMock(UserBlacklist::class));
+            ->method('findOneByEmail')
+            ->with('already@blacklisted.com')
+            ->willReturn($existing);
 
         $this->entityManager
             ->expects($this->never())
@@ -87,16 +85,16 @@ class SubscriberBlacklistManagerTest extends TestCase
             ->expects($this->never())
             ->method('flush');
 
-        $this->manager->addEmailToBlacklist('already@blacklisted.com', 'reason');
+        $this->assertSame($existing, $this->manager->addEmailToBlacklist('already@blacklisted.com', 'reason'));
     }
 
     public function testAddEmailToBlacklistAddsEntryAndReason(): void
     {
-        $this->subscriberRepository
+        $this->userBlacklistRepository
             ->expects($this->once())
-            ->method('isEmailBlacklisted')
+            ->method('findOneByEmail')
             ->with('new@blacklist.com')
-            ->willReturn(false);
+            ->willReturn(null);
 
         $persistedEntities = [];
 
@@ -117,11 +115,11 @@ class SubscriberBlacklistManagerTest extends TestCase
 
     public function testAddEmailToBlacklistAddsEntryWithoutReason(): void
     {
-        $this->subscriberRepository
+        $this->userBlacklistRepository
             ->expects($this->once())
-            ->method('isEmailBlacklisted')
+            ->method('findOneByEmail')
             ->with('noreason@blacklist.com')
-            ->willReturn(false);
+            ->willReturn(null);
 
         $this->entityManager
             ->expects($this->once())

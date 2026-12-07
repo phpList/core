@@ -34,9 +34,10 @@ class SubscriberBlacklistManager
 
     public function addEmailToBlacklist(string $email, ?string $reasonData = null): UserBlacklist
     {
-        $existing = $this->subscriberRepository->isEmailBlacklisted($email);
-        if ($existing) {
-            return $this->getBlacklistInfo($email);
+        // look at the blacklist table itself: the subscriber's blacklisted flag says nothing about the entry
+        $existing = $this->userBlacklistRepository->findOneByEmail($email);
+        if ($existing !== null) {
+            return $existing;
         }
 
         $blacklistEntry = new UserBlacklist($email);
