@@ -249,17 +249,48 @@ class UserMessageBounceRepository extends AbstractRepository implements
      */
     public function getPaginatedWithJoinNoRelation(int $fromId, int $limit): array
     {
-        return $this->getEntityManager()
-            ->createQueryBuilder()
-            ->select('umb', 'bounce')
+        $entityManager = $this->getEntityManager();
+
+        /** @var UserMessageBounce[] $links */
+        $links = $entityManager->createQueryBuilder()
+            ->select('umb')
             ->from(UserMessageBounce::class, 'umb')
-            ->innerJoin(Bounce::class, 'bounce', 'ON', 'bounce.id = umb.bounce')
             ->where('umb.id > :id')
             ->setParameter('id', $fromId)
             ->orderBy('umb.id', 'ASC')
             ->setMaxResults($limit)
             ->getQuery()
             ->getResult();
+        if ($links === []) {
+            return [];
+        }
+
+        // selecting both entities through an entity join does not give keyed rows in Doctrine, so load the
+        // bounces of this batch separately and combine them (inner join semantics: links without bounce are skipped)
+        $bounceIds = array_values(array_unique(array_map(
+            static fn(UserMessageBounce $l) => $l->getBounceId(), $links
+        )));
+        $bouncesById = [];
+        /** @var Bounce[] $bounces */
+        $bounces = $entityManager->createQueryBuilder()
+            ->select('b')
+            ->from(Bounce::class, 'b')
+            ->where('b.id IN (:ids)')
+            ->setParameter('ids', $bounceIds)
+            ->getQuery()
+            ->getResult();
+        foreach ($bounces as $bounce) {
+            $bouncesById[$bounce->getId()] = $bounce;
+        }
+
+        $rows = [];
+        foreach ($links as $link) {
+            if (isset($bouncesById[$link->getBounceId()])) {
+                $rows[] = ['umb' => $link, 'bounce' => $bouncesById[$link->getBounceId()]];
+            }
+        }
+
+        return $rows;
     }
 
     /**

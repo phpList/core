@@ -79,6 +79,30 @@ class BounceManagerTest extends TestCase
         $this->manager->delete($model);
     }
 
+    public function testDeleteAlsoRemovesRowsPointingAtTheBounce(): void
+    {
+        $bounce = new Bounce();
+        $reflection = new \ReflectionProperty(Bounce::class, 'id');
+        $reflection->setValue($bounce, 77);
+
+        $query = $this->createMock(\Doctrine\ORM\Query::class);
+        $query->expects($this->exactly(2))->method('setParameter')->with('id', 77)->willReturnSelf();
+        $query->expects($this->exactly(2))->method('execute');
+        $dql = [];
+        $this->entityManager->expects($this->exactly(2))
+            ->method('createQuery')
+            ->willReturnCallback(function (string $text) use (&$dql, $query) {
+                $dql[] = $text;
+                return $query;
+            });
+        $this->repository->expects($this->once())->method('remove')->with($bounce);
+
+        $this->manager->delete($bounce);
+
+        $this->assertStringContainsString('UserMessageBounce e WHERE e.bounceId = :id', $dql[0]);
+        $this->assertStringContainsString('BounceRegexBounce e WHERE e.bounceId = :id', $dql[1]);
+    }
+
     public function testGetAllReturnsArray(): void
     {
         $expected = [new Bounce(), new Bounce()];

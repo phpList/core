@@ -8,6 +8,7 @@ use DateTime;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use PhpList\Core\Domain\Messaging\Model\Bounce;
+use PhpList\Core\Domain\Messaging\Model\BounceRegexBounce;
 use PhpList\Core\Domain\Messaging\Model\UserMessage;
 use PhpList\Core\Domain\Messaging\Model\UserMessageBounce;
 use PhpList\Core\Domain\Messaging\Repository\BounceRepository;
@@ -59,6 +60,15 @@ class BounceManager
 
     public function delete(Bounce $bounce): void
     {
+        // deleteBounce(): the bounce and every row that points at it
+        if ($bounce->getId() !== null) {
+            foreach ([UserMessageBounce::class, BounceRegexBounce::class] as $entity) {
+                $this->entityManager
+                    ->createQuery(sprintf('DELETE %s e WHERE e.bounceId = :id', $entity))
+                    ->setParameter('id', $bounce->getId())
+                    ->execute();
+            }
+        }
         $this->bounceRepository->remove($bounce);
         $this->entityManager->flush();
     }
