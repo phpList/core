@@ -144,6 +144,14 @@ services:
     autowire: true
     autoconfigure: true
 
+  PhpList\Core\Domain\Messaging\Service\AttachmentLinkBuilder:
+    autowire: true
+    autoconfigure: true
+
+  PhpList\Core\Domain\Messaging\Service\AttachmentDownloadTokenService:
+    autowire: true
+    autoconfigure: true
+
   PhpList\Core\Domain\Messaging\Service\AttachmentDownloadService:
     autowire: true
     autoconfigure: true
