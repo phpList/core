@@ -62,12 +62,16 @@ class BounceManager
     {
         // deleteBounce(): the bounce and every row that points at it
         if ($bounce->getId() !== null) {
-            foreach ([UserMessageBounce::class, BounceRegexBounce::class] as $entity) {
-                $this->entityManager
-                    ->createQuery(sprintf('DELETE %s e WHERE e.bounceId = :id', $entity))
-                    ->setParameter('id', $bounce->getId())
-                    ->execute();
+            // removed through the ORM, not a bulk DELETE, so the removal events reach SearchIndexDoctrineListener
+            // and the search documents of these links are deleted too
+            foreach ($this->userMessageBounceRepo->findBy(['bounceId' => $bounce->getId()]) as $link) {
+                $this->userMessageBounceRepo->remove($link);
             }
+            // not search-indexed, so a bulk delete is enough
+            $this->entityManager
+                ->createQuery(sprintf('DELETE %s e WHERE e.bounceId = :id', BounceRegexBounce::class))
+                ->setParameter('id', $bounce->getId())
+                ->execute();
         }
         $this->bounceRepository->remove($bounce);
         $this->entityManager->flush();

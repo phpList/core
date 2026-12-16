@@ -85,11 +85,18 @@ class BounceManagerTest extends TestCase
         $reflection = new \ReflectionProperty(Bounce::class, 'id');
         $reflection->setValue($bounce, 77);
 
+        $link = new UserMessageBounce(77, new \DateTime());
+        $this->userMessageBounceRepository->expects($this->once())
+            ->method('findBy')
+            ->with(['bounceId' => 77])
+            ->willReturn([$link]);
+        $this->userMessageBounceRepository->expects($this->once())->method('remove')->with($link);
+
         $query = $this->createMock(\Doctrine\ORM\Query::class);
-        $query->expects($this->exactly(2))->method('setParameter')->with('id', 77)->willReturnSelf();
-        $query->expects($this->exactly(2))->method('execute');
+        $query->expects($this->once())->method('setParameter')->with('id', 77)->willReturnSelf();
+        $query->expects($this->once())->method('execute');
         $dql = [];
-        $this->entityManager->expects($this->exactly(2))
+        $this->entityManager->expects($this->once())
             ->method('createQuery')
             ->willReturnCallback(function (string $text) use (&$dql, $query) {
                 $dql[] = $text;
@@ -99,8 +106,7 @@ class BounceManagerTest extends TestCase
 
         $this->manager->delete($bounce);
 
-        $this->assertStringContainsString('UserMessageBounce e WHERE e.bounceId = :id', $dql[0]);
-        $this->assertStringContainsString('BounceRegexBounce e WHERE e.bounceId = :id', $dql[1]);
+        $this->assertStringContainsString('BounceRegexBounce e WHERE e.bounceId = :id', $dql[0]);
     }
 
     public function testGetAllReturnsArray(): void
