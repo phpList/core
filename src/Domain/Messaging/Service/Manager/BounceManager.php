@@ -60,18 +60,20 @@ class BounceManager
 
     public function delete(Bounce $bounce): void
     {
-        // deleteBounce(): the bounce and every row that points at it
+        // deleteBounce(): the bounce and every row that points at it.
+        // All removals are scheduled on the unit of work and written by the single flush below, which Doctrine runs in
+        // one transaction: either the bounce and all its child rows are deleted, or none are. Going through the ORM
+        // (not bulk DELETE queries) also lets the removal events reach SearchIndexDoctrineListener, which dispatches
+        // the search deletions only after that transaction has committed.
         if ($bounce->getId() !== null) {
-            // removed through the ORM, not a bulk DELETE, so the removal events reach SearchIndexDoctrineListener
-            // and the search documents of these links are deleted too
-            foreach ($this->userMessageBounceRepo->findBy(['bounceId' => $bounce->getId()]) as $link) {
-                $this->userMessageBounceRepo->remove($link);
+            $children = [
+                ...$this->userMessageBounceRepo->findBy(['bounceId' => $bounce->getId()]),
+                ...$this->entityManager->getRepository(BounceRegexBounce::class)
+                    ->findBy(['bounceId' => $bounce->getId()]),
+            ];
+            foreach ($children as $child) {
+                $this->entityManager->remove($child);
             }
-            // not search-indexed, so a bulk delete is enough
-            $this->entityManager
-                ->createQuery(sprintf('DELETE %s e WHERE e.bounceId = :id', BounceRegexBounce::class))
-                ->setParameter('id', $bounce->getId())
-                ->execute();
         }
         $this->bounceRepository->remove($bounce);
         $this->entityManager->flush();

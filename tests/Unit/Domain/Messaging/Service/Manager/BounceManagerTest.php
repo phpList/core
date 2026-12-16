@@ -86,27 +86,30 @@ class BounceManagerTest extends TestCase
         $reflection->setValue($bounce, 77);
 
         $link = new UserMessageBounce(77, new \DateTime());
+        $regexLink = new \PhpList\Core\Domain\Messaging\Model\BounceRegexBounce(3, 77);
         $this->userMessageBounceRepository->expects($this->once())
             ->method('findBy')
             ->with(['bounceId' => 77])
             ->willReturn([$link]);
-        $this->userMessageBounceRepository->expects($this->once())->method('remove')->with($link);
+        $regexRepository = $this->createMock(\Doctrine\ORM\EntityRepository::class);
+        $regexRepository->expects($this->once())->method('findBy')->with(['bounceId' => 77])->willReturn([$regexLink]);
+        $this->entityManager->method('getRepository')
+            ->with(\PhpList\Core\Domain\Messaging\Model\BounceRegexBounce::class)
+            ->willReturn($regexRepository);
 
-        $query = $this->createMock(\Doctrine\ORM\Query::class);
-        $query->expects($this->once())->method('setParameter')->with('id', 77)->willReturnSelf();
-        $query->expects($this->once())->method('execute');
-        $dql = [];
-        $this->entityManager->expects($this->once())
-            ->method('createQuery')
-            ->willReturnCallback(function (string $text) use (&$dql, $query) {
-                $dql[] = $text;
-                return $query;
+        $removed = [];
+        $this->entityManager->expects($this->exactly(2))
+            ->method('remove')
+            ->willReturnCallback(function (object $entity) use (&$removed) {
+                $removed[] = $entity;
             });
+        $this->entityManager->expects($this->never())->method('createQuery');
+        $this->entityManager->expects($this->once())->method('flush');
         $this->repository->expects($this->once())->method('remove')->with($bounce);
 
         $this->manager->delete($bounce);
 
-        $this->assertStringContainsString('BounceRegexBounce e WHERE e.bounceId = :id', $dql[0]);
+        $this->assertSame([$link, $regexLink], $removed);
     }
 
     public function testGetAllReturnsArray(): void
