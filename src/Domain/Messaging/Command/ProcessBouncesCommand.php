@@ -94,8 +94,6 @@ class ProcessBouncesCommand extends Command
             $inputOutput->title($this->translator->trans('Processing bounces'));
             $protocol = (string)$input->getOption('protocol');
 
-            $downloadReport = '';
-
             $processor = $this->findProcessorFor($protocol);
             if ($processor === null) {
                 $inputOutput->error(
@@ -105,21 +103,10 @@ class ProcessBouncesCommand extends Command
                 return Command::FAILURE;
             }
 
-            $downloadReport .= $processor->process($input, $inputOutput);
-            if (!$this->renewLock($lock, $inputOutput)) {
+            $downloadReport = $this->runPhases($processor, $input, $inputOutput, $lock);
+            if ($downloadReport === null) {
                 return Command::FAILURE;
             }
-            $this->unidentifiedReprocessor->process($inputOutput);
-            if (!$this->renewLock($lock, $inputOutput)) {
-                return Command::FAILURE;
-            }
-            $this->advancedRulesProcessor->process($inputOutput, (int)$input->getOption('rules-batch-size'));
-            if (!$this->renewLock($lock, $inputOutput)) {
-                return Command::FAILURE;
-            }
-            $this->consecutiveBounceHandler->handle($inputOutput);
-            // the handler only schedules the history entries (also of the last subscriber it processed)
-            $this->entityManager->flush();
 
             $this->logger->info('Bounce processing completed', ['downloadReport' => $downloadReport]);
             $inputOutput->success($this->translator->trans('Bounce processing completed.'));
@@ -133,6 +120,42 @@ class ProcessBouncesCommand extends Command
         } finally {
             $this->lockService->release($lock);
         }
+    }
+
+    /**
+     * Runs the processing phases, renewing the lock after each of them. Returns the download report, or null when
+     * the lock was lost and processing was stopped.
+     */
+    private function runPhases(
+        BounceProtocolProcessor $processor,
+        InputInterface $input,
+        SymfonyStyle $inputOutput,
+        int $lock,
+    ): ?string {
+        $downloadReport = '';
+        $phases = [
+            function () use ($processor, $input, $inputOutput, &$downloadReport): void {
+                $downloadReport .= $processor->process($input, $inputOutput);
+            },
+            fn() => $this->unidentifiedReprocessor->process($inputOutput),
+            fn() => $this->advancedRulesProcessor->process(
+                $inputOutput,
+                (int)$input->getOption('rules-batch-size')
+            ),
+        ];
+
+        foreach ($phases as $phase) {
+            $phase();
+            if (!$this->renewLock($lock, $inputOutput)) {
+                return null;
+            }
+        }
+
+        $this->consecutiveBounceHandler->handle($inputOutput);
+        // the handler only schedules the history entries (also of the last subscriber it processed)
+        $this->entityManager->flush();
+
+        return $downloadReport;
     }
 
     /**
