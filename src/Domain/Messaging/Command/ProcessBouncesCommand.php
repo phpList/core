@@ -106,8 +106,17 @@ class ProcessBouncesCommand extends Command
             }
 
             $downloadReport .= $processor->process($input, $inputOutput);
+            if (!$this->renewLock($lock, $inputOutput)) {
+                return Command::FAILURE;
+            }
             $this->unidentifiedReprocessor->process($inputOutput);
+            if (!$this->renewLock($lock, $inputOutput)) {
+                return Command::FAILURE;
+            }
             $this->advancedRulesProcessor->process($inputOutput, (int)$input->getOption('rules-batch-size'));
+            if (!$this->renewLock($lock, $inputOutput)) {
+                return Command::FAILURE;
+            }
             $this->consecutiveBounceHandler->handle($inputOutput);
 
             $this->logger->info('Bounce processing completed', ['downloadReport' => $downloadReport]);
@@ -122,6 +131,26 @@ class ProcessBouncesCommand extends Command
         } finally {
             $this->lockService->release($lock);
         }
+    }
+
+    /**
+     * Refreshes the lock's stale-detection timestamp between phases so a healthy run is not taken over by another
+     * process. Returns false when the lock was lost (killed by --force or declared stale), so processing must stop.
+     * A lost lock is checked before renewing, because renewing would revive a dead lock row.
+     */
+    private function renewLock(int $lock, SymfonyStyle $inputOutput): bool
+    {
+        if ($this->lockService->checkLock($lock) <= 0) {
+            $message = 'Bounce processing lock was lost to another process. Aborting.';
+            $this->logger->warning($message);
+            $inputOutput->error($this->translator->trans($message));
+
+            return false;
+        }
+
+        $this->lockService->keepLock($lock);
+
+        return true;
     }
 
     private function findProcessorFor(string $protocol): ?BounceProtocolProcessor

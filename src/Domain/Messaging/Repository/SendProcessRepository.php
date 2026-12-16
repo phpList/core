@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PhpList\Core\Domain\Messaging\Repository;
 
+use DateTime;
 use PhpList\Core\Domain\Common\Repository\AbstractRepository;
 use PhpList\Core\Domain\Common\Repository\CursorPaginationTrait;
 use PhpList\Core\Domain\Common\Repository\Interfaces\PaginatableRepositoryInterface;
@@ -63,7 +64,9 @@ class SendProcessRepository extends AbstractRepository implements PaginatableRep
         $this->createQueryBuilder('sp')
             ->update()
             ->set('sp.alive', 'sp.alive + 1')
+            ->set('sp.updatedAt', ':now')
             ->where('sp.id = :id')
+            ->setParameter('now', new DateTime())
             ->setParameter('id', $id)
             ->getQuery()
             ->execute();

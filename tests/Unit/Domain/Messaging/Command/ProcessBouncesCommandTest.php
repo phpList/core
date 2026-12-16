@@ -33,9 +33,13 @@ class ProcessBouncesCommandTest extends TestCase
     private TranslatorInterface|MockObject $translator;
     private EntityManagerInterface|MockObject $entityManager;
 
+    private int $lockAlive = 1;
+
     protected function setUp(): void
     {
         $this->lockService = $this->createMock(LockService::class);
+        $this->lockAlive = 1;
+        $this->lockService->method('checkLock')->willReturnCallback(fn(): int => $this->lockAlive);
         $this->logger = $this->createMock(LoggerInterface::class);
         $this->protocolProcessor = $this->createMock(BounceProtocolProcessor::class);
         $this->advancedRulesProcessor = $this->createMock(AdvancedBounceRulesProcessor::class);
@@ -81,6 +85,24 @@ class ProcessBouncesCommandTest extends TestCase
         $output = $this->commandTester->getDisplay();
         $this->assertStringContainsString('Another bounce processing is already running. Aborting.', $output);
         $this->assertSame(0, $this->commandTester->getStatusCode());
+    }
+
+    public function testProcessingStopsWhenLockIsLost(): void
+    {
+        $this->lockAlive = 0;
+        $this->lockService->method('acquirePageLock')->willReturn($this->sendProcess(123));
+        $this->lockService->expects($this->once())->method('release')->with(123);
+        $this->lockService->expects($this->never())->method('keepLock');
+
+        $this->protocolProcessor->method('getProtocol')->willReturn('pop');
+        $this->protocolProcessor->method('process')->willReturn('');
+        $this->unidentifiedReprocessor->expects($this->never())->method('process');
+        $this->consecutiveBounceHandler->expects($this->never())->method('handle');
+
+        $this->commandTester->execute([]);
+
+        $this->assertStringContainsString('lock was lost', $this->commandTester->getDisplay());
+        $this->assertSame(1, $this->commandTester->getStatusCode());
     }
 
     public function testExecuteWithUnsupportedProtocol(): void
