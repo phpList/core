@@ -62,6 +62,9 @@ class NativeBounceProcessingService implements BounceProcessingServiceInterface
 
         for ($messageNumber = 1; $messageNumber <= $num; $messageNumber++) {
             $this->handleMessage($link, $messageNumber, $testMode);
+            // every message is independent: without this the identity map grows by a Bounce and a Subscriber per
+            // message and each flush() re-scans all of them, which makes the whole run quadratic
+            $this->entityManager->clear();
         }
 
         $this->finalize($link, $testMode);

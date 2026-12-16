@@ -177,7 +177,7 @@ services:
   PhpList\Core\Domain\Messaging\Repository\BounceRegexBounceRepository:
     parent: PhpList\Core\Domain\Common\Repository\AbstractRepository
     arguments:
-      - PhpList\Core\Domain\Messaging\Model\BounceRegex
+      - PhpList\Core\Domain\Messaging\Model\BounceRegexBounce
   PhpList\Core\Domain\Messaging\Repository\SendProcessRepository:
     parent: PhpList\Core\Domain\Common\Repository\AbstractRepository
     arguments:

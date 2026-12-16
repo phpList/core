@@ -43,18 +43,18 @@ class SubscriberBlacklistService
         $userBlacklist = $this->blacklistManager->addEmailToBlacklist($subscriber->getEmail(), $reason);
         $this->entityManager->flush();
 
-        foreach (['REMOTE_ADDR','HTTP_X_FORWARDED_FOR'] as $item) {
-            $request = $this->requestStack->getCurrentRequest();
-            if (!$request) {
-                return;
-            }
-            if ($request->server->get($item)) {
-                $this->blacklistManager->addBlacklistData(
-                    userBlacklist: $userBlacklist,
-                    name: $item,
-                    data: $request->server->get($item)
-                );
-                $this->entityManager->flush();
+        // CLI runs (bounce processing, commands) have no request: only skip the request data, not the rest
+        $request = $this->requestStack->getCurrentRequest();
+        if ($request !== null) {
+            foreach (['REMOTE_ADDR', 'HTTP_X_FORWARDED_FOR'] as $item) {
+                if ($request->server->get($item)) {
+                    $this->blacklistManager->addBlacklistData(
+                        userBlacklist: $userBlacklist,
+                        name: $item,
+                        data: $request->server->get($item)
+                    );
+                    $this->entityManager->flush();
+                }
             }
         }
 

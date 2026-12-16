@@ -63,4 +63,27 @@ class PopBounceProcessorTest extends TestCase
         $result = $processor->process($this->input, $this->io);
         $this->assertSame('AAC', $result);
     }
+
+    public function testPortMayCarryConnectionFlags(): void
+    {
+        $processor = new PopBounceProcessor(
+            $this->service,
+            'pop.example.com',
+            '110/pop3/notls',
+            'INBOX',
+            new Translator('en')
+        );
+
+        $this->input->method('getOption')->willReturnMap([
+            ['test', false],
+            ['maximum', 10],
+        ]);
+
+        $this->service->expects($this->once())
+            ->method('processMailbox')
+            ->with('{pop.example.com:110/pop3/notls}INBOX', 10, false)
+            ->willReturn('OK');
+
+        $this->assertSame('OK', $processor->process($this->input, $this->io));
+    }
 }

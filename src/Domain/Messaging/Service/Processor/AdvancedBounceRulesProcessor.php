@@ -96,7 +96,6 @@ class AdvancedBounceRulesProcessor
     private function incrementRuleCounters($rule, Bounce $bounce): void
     {
         $this->ruleManager->incrementCount($rule);
-        $rule->setCount($rule->getCount() + 1);
         $this->ruleManager->linkRuleToBounce($rule, $bounce);
     }
 

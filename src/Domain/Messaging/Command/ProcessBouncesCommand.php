@@ -33,6 +33,20 @@ class ProcessBouncesCommand extends Command
                 InputOption::VALUE_NONE,
                 'Delete/remove unprocessed messages from mailbox'
             )
+            ->addOption(
+                'mailbox',
+                null,
+                InputOption::VALUE_REQUIRED,
+                'Mbox file path (defaults to BOUNCE_IMAP_MAILBOX)',
+                '',
+            )
+            ->addOption(
+                'maximum',
+                null,
+                InputOption::VALUE_REQUIRED,
+                'Maximum number of bounces to process per mailbox in a run',
+                '100000',
+            )
             ->addOption('rules-batch-size', null, InputOption::VALUE_OPTIONAL, 'Advanced rules batch size', '1000')
             ->addOption('test', 't', InputOption::VALUE_NONE, 'Test mode: do not delete from mailbox')
             ->addOption('force', 'f', InputOption::VALUE_NONE, 'Force run: kill other processes if locked');
@@ -63,8 +77,9 @@ class ProcessBouncesCommand extends Command
         }
 
         $force = (bool)$input->getOption('force');
-        $lock = $this->lockService->acquirePageLock('bounce_processor', $force);
+        $sendProcess = $this->lockService->acquirePageLock('processbounces', $force);
         $this->entityManager->flush();
+        $lock = $sendProcess?->getId();
 
         if (($lock ?? 0) === 0) {
             $forceLockFailed = $this->translator->trans('Could not apply force lock. Aborting.');
@@ -79,8 +94,6 @@ class ProcessBouncesCommand extends Command
             $inputOutput->title($this->translator->trans('Processing bounces'));
             $protocol = (string)$input->getOption('protocol');
 
-            $downloadReport = '';
-
             $processor = $this->findProcessorFor($protocol);
             if ($processor === null) {
                 $inputOutput->error(
@@ -90,10 +103,10 @@ class ProcessBouncesCommand extends Command
                 return Command::FAILURE;
             }
 
-            $downloadReport .= $processor->process($input, $inputOutput);
-            $this->unidentifiedReprocessor->process($inputOutput);
-            $this->advancedRulesProcessor->process($inputOutput, (int)$input->getOption('rules-batch-size'));
-            $this->consecutiveBounceHandler->handle($inputOutput);
+            $downloadReport = $this->runPhases($processor, $input, $inputOutput, $lock);
+            if ($downloadReport === null) {
+                return Command::FAILURE;
+            }
 
             $this->logger->info('Bounce processing completed', ['downloadReport' => $downloadReport]);
             $inputOutput->success($this->translator->trans('Bounce processing completed.'));
@@ -107,6 +120,62 @@ class ProcessBouncesCommand extends Command
         } finally {
             $this->lockService->release($lock);
         }
+    }
+
+    /**
+     * Runs the processing phases, renewing the lock after each of them. Returns the download report, or null when
+     * the lock was lost and processing was stopped.
+     */
+    private function runPhases(
+        BounceProtocolProcessor $processor,
+        InputInterface $input,
+        SymfonyStyle $inputOutput,
+        int $lock,
+    ): ?string {
+        $downloadReport = '';
+        $phases = [
+            function () use ($processor, $input, $inputOutput, &$downloadReport): void {
+                $downloadReport .= $processor->process($input, $inputOutput);
+            },
+            fn() => $this->unidentifiedReprocessor->process($inputOutput),
+            fn() => $this->advancedRulesProcessor->process(
+                $inputOutput,
+                (int)$input->getOption('rules-batch-size')
+            ),
+        ];
+
+        foreach ($phases as $phase) {
+            $phase();
+            if (!$this->renewLock($lock, $inputOutput)) {
+                return null;
+            }
+        }
+
+        $this->consecutiveBounceHandler->handle($inputOutput);
+        // the handler only schedules the history entries (also of the last subscriber it processed)
+        $this->entityManager->flush();
+
+        return $downloadReport;
+    }
+
+    /**
+     * Refreshes the lock's stale-detection timestamp between phases so a healthy run is not taken over by another
+     * process. Returns false when the lock was lost (killed by --force or declared stale), so processing must stop.
+     * A lost lock is checked before renewing, because renewing would revive a dead lock row.
+     */
+    private function renewLock(int $lock, SymfonyStyle $inputOutput): bool
+    {
+        if ($this->lockService->checkLock($lock) <= 0) {
+            $message = 'Bounce processing lock was lost to another process. Aborting.';
+            $this->logger->warning($message);
+            $inputOutput->error($this->translator->trans($message));
+
+            return false;
+        }
+
+        $this->lockService->keepLock($lock);
+
+        return true;
     }
 
     private function findProcessorFor(string $protocol): ?BounceProtocolProcessor
