@@ -77,7 +77,7 @@ class ProcessBouncesCommand extends Command
         }
 
         $force = (bool)$input->getOption('force');
-        $sendProcess = $this->lockService->acquirePageLock('bounce_processor', $force);
+        $sendProcess = $this->lockService->acquirePageLock('processbounces', $force);
         $this->entityManager->flush();
         $lock = $sendProcess?->getId();
 
