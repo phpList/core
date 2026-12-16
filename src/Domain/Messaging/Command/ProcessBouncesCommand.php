@@ -118,6 +118,8 @@ class ProcessBouncesCommand extends Command
                 return Command::FAILURE;
             }
             $this->consecutiveBounceHandler->handle($inputOutput);
+            // the handler only schedules the history entries (also of the last subscriber it processed)
+            $this->entityManager->flush();
 
             $this->logger->info('Bounce processing completed', ['downloadReport' => $downloadReport]);
             $inputOutput->success($this->translator->trans('Bounce processing completed.'));

@@ -37,7 +37,16 @@ class LockServiceTest extends TestCase
 
     public function testAcquirePageLockCreatesProcessWhenBelowMax(): void
     {
-        $service = new LockService($this->repo, $this->manager, $this->logger, $this->lockFactory, $this->entityManager, 600, 0, 0);
+        $service = new LockService(
+            $this->repo,
+            $this->manager,
+            $this->logger,
+            $this->lockFactory,
+            $this->entityManager,
+            600,
+            0,
+            0,
+        );
 
         $this->repo->method('countAliveByPage')->willReturn(0);
         $this->manager->method('findNewestAliveWithAge')->willReturn(null);
@@ -54,7 +63,16 @@ class LockServiceTest extends TestCase
 
     public function testReservationCoversCountCreateAndFlushAndIsReleased(): void
     {
-        $service = new LockService($this->repo, $this->manager, $this->logger, $this->lockFactory, $this->entityManager, 600, 0, 0);
+        $service = new LockService(
+            $this->repo,
+            $this->manager,
+            $this->logger,
+            $this->lockFactory,
+            $this->entityManager,
+            600,
+            0,
+            0,
+        );
         $order = [];
 
         $this->reservation->expects($this->once())->method('acquire')->with(true)
@@ -89,7 +107,16 @@ class LockServiceTest extends TestCase
 
     public function testReservationIsReleasedWhenAtMaxInCli(): void
     {
-        $service = new LockService($this->repo, $this->manager, $this->logger, $this->lockFactory, $this->entityManager, 600, 0, 0);
+        $service = new LockService(
+            $this->repo,
+            $this->manager,
+            $this->logger,
+            $this->lockFactory,
+            $this->entityManager,
+            600,
+            0,
+            0,
+        );
         $this->repo->method('countAliveByPage')->willReturn(1);
         $this->manager->method('findNewestAliveWithAge')->willReturn(['age' => 1, 'id' => 10]);
         $this->reservation->expects($this->once())->method('release');
@@ -99,7 +126,16 @@ class LockServiceTest extends TestCase
 
     public function testAcquirePageLockReturnsNullWhenAtMaxInCli(): void
     {
-        $service = new LockService($this->repo, $this->manager, $this->logger, $this->lockFactory, $this->entityManager, 600, 0, 0);
+        $service = new LockService(
+            $this->repo,
+            $this->manager,
+            $this->logger,
+            $this->lockFactory,
+            $this->entityManager,
+            600,
+            0,
+            0,
+        );
 
         $this->repo->method('countAliveByPage')->willReturn(1);
         $this->manager->method('findNewestAliveWithAge')->willReturn(['age' => 1, 'id' => 10]);
@@ -111,7 +147,16 @@ class LockServiceTest extends TestCase
 
     public function testAcquirePageLockStealsStale(): void
     {
-        $service = new LockService($this->repo, $this->manager, $this->logger, $this->lockFactory, $this->entityManager, 1, 0, 0);
+        $service = new LockService(
+            $this->repo,
+            $this->manager,
+            $this->logger,
+            $this->lockFactory,
+            $this->entityManager,
+            1,
+            0,
+            0,
+        );
 
         $this->repo->expects($this->exactly(2))->method('countAliveByPage')->willReturnOnConsecutiveCalls(1, 0);
         $this->manager
@@ -129,7 +174,13 @@ class LockServiceTest extends TestCase
 
     public function testKeepCheckReleaseDelegatesToRepo(): void
     {
-        $service = new LockService($this->repo, $this->manager, $this->logger, $this->lockFactory, $this->entityManager);
+        $service = new LockService(
+            $this->repo,
+            $this->manager,
+            $this->logger,
+            $this->lockFactory,
+            $this->entityManager,
+        );
 
         $this->repo->expects($this->once())->method('incrementAlive')->with(5);
         $service->keepLock(5);

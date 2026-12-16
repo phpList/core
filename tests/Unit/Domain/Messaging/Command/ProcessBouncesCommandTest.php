@@ -292,4 +292,22 @@ class ProcessBouncesCommandTest extends TestCase
 
         $this->assertSame(0, $this->commandTester->getStatusCode());
     }
+
+    public function testEntityManagerIsFlushedAfterConsecutiveBounceHandler(): void
+    {
+        $order = [];
+        $this->lockService->method('acquirePageLock')->willReturn($this->sendProcess(123));
+        $this->protocolProcessor->method('getProtocol')->willReturn('pop');
+        $this->protocolProcessor->method('process')->willReturn('');
+        $this->consecutiveBounceHandler->method('handle')->willReturnCallback(function () use (&$order) {
+            $order[] = 'handle';
+        });
+        $this->entityManager->method('flush')->willReturnCallback(function () use (&$order) {
+            $order[] = 'flush';
+        });
+
+        $this->commandTester->execute([]);
+
+        $this->assertSame(['flush', 'handle', 'flush'], $order);
+    }
 }
