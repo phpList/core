@@ -126,6 +126,10 @@ class BounceRuleManagerTest extends TestCase
         $this->setId($bounce, 20);
 
         $this->relationRepository->expects($this->once())
+            ->method('findOneBy')
+            ->with(['regexId' => 9, 'bounceId' => 20])
+            ->willReturn(null);
+        $this->relationRepository->expects($this->once())
             ->method('save')
             ->with($this->isInstanceOf(BounceRegexBounce::class));
 
@@ -133,6 +137,23 @@ class BounceRuleManagerTest extends TestCase
 
         $this->assertInstanceOf(BounceRegexBounce::class, $relation);
         $this->assertSame(9, $relation->getRegexId());
+    }
+
+    public function testLinkRuleToBounceReusesExistingRelation(): void
+    {
+        $rule = new BounceRegex(regex: 'y', regexHash: md5('y'), action: 'delete');
+        $bounce = new Bounce();
+        $this->setId($rule, 9);
+        $this->setId($bounce, 20);
+        $existing = new BounceRegexBounce(9, 20);
+
+        $this->relationRepository->expects($this->once())
+            ->method('findOneBy')
+            ->with(['regexId' => 9, 'bounceId' => 20])
+            ->willReturn($existing);
+        $this->relationRepository->expects($this->never())->method('save');
+
+        $this->assertSame($existing, $this->manager->linkRuleToBounce($rule, $bounce));
     }
 
     private function setId(object $entity, int $id): void
