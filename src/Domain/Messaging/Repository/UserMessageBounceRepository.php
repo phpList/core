@@ -268,7 +268,8 @@ class UserMessageBounceRepository extends AbstractRepository implements
         // selecting both entities through an entity join does not give keyed rows in Doctrine, so load the
         // bounces of this batch separately and combine them (inner join semantics: links without bounce are skipped)
         $bounceIds = array_values(array_unique(array_map(
-            static fn(UserMessageBounce $l) => $l->getBounceId(), $links
+            static fn(UserMessageBounce $umb) => $umb->getBounceId(),
+            $links
         )));
         $bouncesById = [];
         /** @var Bounce[] $bounces */
@@ -332,7 +333,9 @@ class UserMessageBounceRepository extends AbstractRepository implements
             ->getResult();
 
         $bouncesById = [];
-        $bounceIds = array_values(array_unique(array_map(static fn(UserMessageBounce $l) => $l->getBounceId(), $links)));
+        $bounceIds = array_values(
+            array_unique(array_map(static fn(UserMessageBounce $umb) => $umb->getBounceId(), $links))
+        );
         if ($bounceIds !== []) {
             /** @var Bounce[] $bounces */
             $bounces = $entityManager->createQueryBuilder()

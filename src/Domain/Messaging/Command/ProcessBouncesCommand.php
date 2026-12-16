@@ -33,8 +33,20 @@ class ProcessBouncesCommand extends Command
                 InputOption::VALUE_NONE,
                 'Delete/remove unprocessed messages from mailbox'
             )
-            ->addOption('mailbox', null, InputOption::VALUE_REQUIRED, 'Mbox file path (defaults to BOUNCE_IMAP_MAILBOX)', '')
-            ->addOption('maximum', null, InputOption::VALUE_REQUIRED, 'Maximum number of bounces to process per run', '100000')
+            ->addOption(
+                'mailbox',
+                null,
+                InputOption::VALUE_REQUIRED,
+                'Mbox file path (defaults to BOUNCE_IMAP_MAILBOX)',
+                '',
+            )
+            ->addOption(
+                'maximum',
+                null,
+                InputOption::VALUE_REQUIRED,
+                'Maximum number of bounces to process per mailbox in a run',
+                '100000',
+            )
             ->addOption('rules-batch-size', null, InputOption::VALUE_OPTIONAL, 'Advanced rules batch size', '1000')
             ->addOption('test', 't', InputOption::VALUE_NONE, 'Test mode: do not delete from mailbox')
             ->addOption('force', 'f', InputOption::VALUE_NONE, 'Force run: kill other processes if locked');
