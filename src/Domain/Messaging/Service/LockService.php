@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace PhpList\Core\Domain\Messaging\Service;
 
+use Doctrine\ORM\EntityManagerInterface;
 use PhpList\Core\Domain\Messaging\Model\SendProcess;
 use PhpList\Core\Domain\Messaging\Repository\SendProcessRepository;
 use PhpList\Core\Domain\Messaging\Service\Manager\SendProcessManager;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\String\UnicodeString;
 
 class LockService
@@ -15,6 +17,8 @@ class LockService
     private SendProcessRepository $repo;
     private SendProcessManager $manager;
     private LoggerInterface $logger;
+    private LockFactory $lockFactory;
+    private EntityManagerInterface $entityManager;
     private int $staleAfterSeconds;
     private int $sleepSeconds;
     private int $maxWaitCycles;
@@ -23,6 +27,8 @@ class LockService
         SendProcessRepository $repo,
         SendProcessManager $manager,
         LoggerInterface $logger,
+        LockFactory $lockFactory,
+        EntityManagerInterface $entityManager,
         int $staleAfterSeconds = 600,
         int $sleepSeconds = 20,
         int $maxWaitCycles = 10
@@ -30,6 +36,8 @@ class LockService
         $this->repo = $repo;
         $this->manager = $manager;
         $this->logger = $logger;
+        $this->lockFactory = $lockFactory;
+        $this->entityManager = $entityManager;
         $this->staleAfterSeconds = $staleAfterSeconds;
         $this->sleepSeconds = $sleepSeconds;
         $this->maxWaitCycles = $maxWaitCycles;
@@ -54,10 +62,27 @@ class LockService
         $waited = 0;
 
         while (true) {
-            $count = $this->repo->countAliveByPage($page);
-            $running = $this->manager->findNewestAliveWithAge($page);
+            // The count and the creation of the process row must be one atomic step, otherwise two processes can
+            // both see "no process running" and both create a row. The reservation is held only for that step; the
+            // committed row (kept alive via keepLock) is what keeps other processes out during processing.
+            $reservation = $this->lockFactory->createLock('send_process_reservation_' . $page, 30.0);
+            $reservation->acquire(true);
 
-            if ($count >= $max) {
+            try {
+                $count = $this->repo->countAliveByPage($page);
+                $running = $this->manager->findNewestAliveWithAge($page);
+
+                if ($count < $max) {
+                    $processIdentifier = $this->buildProcessIdentifier($isCli, $clientIp);
+
+                    $sendProcess = $this->manager->create($page, $processIdentifier);
+                    // flush while still holding the reservation, so the row is visible to other processes before
+                    // it is released
+                    $this->entityManager->flush();
+
+                    return $sendProcess;
+                }
+
                 if ($this->tryStealIfStale($running)) {
                     continue;
                 }
@@ -69,18 +94,15 @@ class LockService
 
                     return null;
                 }
-
-                if (!$this->waitOrGiveUp($waited)) {
-                    $this->logger->info('We have been waiting too long, I guess the other process is still going ok');
-
-                    return null;
-                }
-
-                continue;
+            } finally {
+                $reservation->release();
             }
 
-            $processIdentifier = $this->buildProcessIdentifier($isCli, $clientIp);
-            return $this->manager->create($page, $processIdentifier);
+            if (!$this->waitOrGiveUp($waited)) {
+                $this->logger->info('We have been waiting too long, I guess the other process is still going ok');
+
+                return null;
+            }
         }
     }
 
