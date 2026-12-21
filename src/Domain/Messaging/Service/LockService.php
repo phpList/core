@@ -76,8 +76,9 @@ class LockService
                     $processIdentifier = $this->buildProcessIdentifier($isCli, $clientIp);
 
                     $sendProcess = $this->manager->create($page, $processIdentifier);
-                    // flush while still holding the reservation, so the row is visible to other processes before
-                    // it is released
+                    // Intentional exception to flushing only in commands/handlers: the row must be committed while
+                    // the reservation is still held, so other processes see it before it is released. Flushing in
+                    // the caller after this method returns would reopen the race.
                     $this->entityManager->flush();
 
                     return $sendProcess;
