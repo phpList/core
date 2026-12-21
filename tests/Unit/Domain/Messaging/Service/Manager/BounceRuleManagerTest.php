@@ -126,8 +126,8 @@ class BounceRuleManagerTest extends TestCase
         $this->setId($bounce, 20);
 
         $this->relationRepository->expects($this->once())
-            ->method('findOneBy')
-            ->with(['regexId' => 9, 'bounceId' => 20])
+            ->method('findRelation')
+            ->with($rule, $bounce)
             ->willReturn(null);
         $this->relationRepository->expects($this->once())
             ->method('save')
@@ -148,8 +148,8 @@ class BounceRuleManagerTest extends TestCase
         $existing = new BounceRegexBounce(9, 20);
 
         $this->relationRepository->expects($this->once())
-            ->method('findOneBy')
-            ->with(['regexId' => 9, 'bounceId' => 20])
+            ->method('findRelation')
+            ->with($rule, $bounce)
             ->willReturn($existing);
         $this->relationRepository->expects($this->never())->method('save');
 
