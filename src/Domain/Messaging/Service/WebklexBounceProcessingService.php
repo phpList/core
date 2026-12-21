@@ -6,6 +6,7 @@ namespace PhpList\Core\Domain\Messaging\Service;
 
 use DateTimeImmutable;
 use DateTimeInterface;
+use InvalidArgumentException;
 use Doctrine\ORM\EntityManagerInterface;
 use PhpList\Core\Domain\Messaging\Exception\ImapConnectionException;
 use PhpList\Core\Domain\Messaging\Service\Manager\BounceManager;
@@ -55,12 +56,22 @@ class WebklexBounceProcessingService implements BounceProcessingServiceInterface
      * $mailbox: IMAP host; if you pass "host#FOLDER", FOLDER will be used instead of INBOX.
      *
      * @throws ImapConnectionException If connection to the IMAP server cannot be established.
+     * @throws InvalidArgumentException If asked for a local mbox file, which Webklex cannot read.
      */
     public function processMailbox(
         string $mailbox,
         int $max,
         bool $testMode
     ): string {
+        // Webklex always reads the configured remote account; a local mbox file (--protocol=mbox) would silently be
+        // replaced by that account, whose messages could then be processed and purged. Refuse before connecting.
+        if (!str_starts_with($mailbox, '{')) {
+            throw new InvalidArgumentException(sprintf(
+                'Cannot read the local mbox file "%s": mbox processing needs the PHP imap extension.',
+                $mailbox
+            ));
+        }
+
         $client = $this->clientFactory->makeForMailbox();
 
         try {

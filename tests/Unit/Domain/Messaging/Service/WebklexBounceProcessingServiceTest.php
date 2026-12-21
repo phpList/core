@@ -73,9 +73,32 @@ class WebklexBounceProcessingServiceTest extends TestCase
             entityManager: $entityManager,
         );
 
-        $service->processMailbox('imap.example.com', 10, true);
+        $service->processMailbox('{imap.example.com:993/imap/ssl}INBOX', 10, true);
 
         $this->assertSame(['process', 'flush', 'clear', 'process', 'flush', 'clear'], $order);
+    }
+
+    public function testRefusesLocalMboxFileWithoutTouchingTheRemoteMailbox(): void
+    {
+        $factory = $this->createMock(WebklexImapClientFactory::class);
+        $factory->expects($this->never())->method('makeForMailbox');
+        $bounceManager = $this->createMock(BounceManager::class);
+        $bounceManager->expects($this->never())->method('create');
+
+        $service = new WebklexBounceProcessingService(
+            bounceManager: $bounceManager,
+            logger: new NullLogger(),
+            messageParser: $this->createMock(MessageParser::class),
+            clientFactory: $factory,
+            bounceDataProcessor: $this->createMock(BounceDataProcessor::class),
+            purgeProcessed: true,
+            purgeUnprocessed: true,
+            entityManager: $this->createMock(EntityManagerInterface::class),
+        );
+
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('mbox processing needs the PHP imap extension');
+        $service->processMailbox('/var/spool/mail/bounces', 10, false);
     }
 
     private function message(): object
