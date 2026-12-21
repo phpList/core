@@ -6,6 +6,7 @@ namespace PhpList\Core\Domain\Messaging\Command;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Exception;
+use PhpList\Core\Domain\Messaging\Exception\ProcessLockLostException;
 use PhpList\Core\Domain\Messaging\Service\ConsecutiveBounceHandler;
 use PhpList\Core\Domain\Messaging\Service\LockService;
 use PhpList\Core\Domain\Messaging\Service\Processor\AdvancedBounceRulesProcessor;
@@ -62,6 +63,8 @@ class ProcessBouncesCommand extends Command
         private readonly ConsecutiveBounceHandler $consecutiveBounceHandler,
         private readonly TranslatorInterface $translator,
         private readonly EntityManagerInterface $entityManager,
+        /** Seconds between lock renewals inside a phase; well below LockService's stale-after time. */
+        private readonly int $lockRenewInterval = 60,
     ) {
         parent::__construct();
     }
@@ -112,6 +115,8 @@ class ProcessBouncesCommand extends Command
             $inputOutput->success($this->translator->trans('Bounce processing completed.'));
 
             return Command::SUCCESS;
+        } catch (ProcessLockLostException) {
+            return Command::FAILURE;
         } catch (Exception $e) {
             $this->logger->error('Bounce processing failed', ['exception' => $e]);
             $inputOutput->error($this->translator->trans('Error: %message%', ['%message%' => $e->getMessage()]));
@@ -133,15 +138,15 @@ class ProcessBouncesCommand extends Command
         int $lock,
     ): ?string {
         $downloadReport = '';
+        $batchSize = (int)$input->getOption('rules-batch-size');
+        $heartbeat = $this->lockHeartbeat($lock, $inputOutput);
+
         $phases = [
             function () use ($processor, $input, $inputOutput, &$downloadReport): void {
                 $downloadReport .= $processor->process($input, $inputOutput);
             },
-            fn() => $this->unidentifiedReprocessor->process($inputOutput),
-            fn() => $this->advancedRulesProcessor->process(
-                $inputOutput,
-                (int)$input->getOption('rules-batch-size')
-            ),
+            fn() => $this->unidentifiedReprocessor->process($inputOutput, $heartbeat),
+            fn() => $this->advancedRulesProcessor->process($inputOutput, $batchSize, $heartbeat),
         ];
 
         foreach ($phases as $phase) {
@@ -151,11 +156,33 @@ class ProcessBouncesCommand extends Command
             }
         }
 
-        $this->consecutiveBounceHandler->handle($inputOutput);
+        $this->consecutiveBounceHandler->handle($inputOutput, $heartbeat);
         // the handler only schedules the history entries (also of the last subscriber it processed)
         $this->entityManager->flush();
 
         return $downloadReport;
+    }
+
+    /**
+     * Returns the callback the long-running loops call per row. It renews the lock at most every
+     * $lockRenewInterval seconds, so a phase that runs longer than the stale-after time keeps its lock, and throws
+     * ProcessLockLostException when the lock was lost.
+     *
+     * @return callable(): void
+     */
+    private function lockHeartbeat(int $lock, SymfonyStyle $inputOutput): callable
+    {
+        $lastRenewal = time();
+
+        return function () use ($lock, $inputOutput, &$lastRenewal): void {
+            if (time() - $lastRenewal < $this->lockRenewInterval) {
+                return;
+            }
+            if (!$this->renewLock($lock, $inputOutput)) {
+                throw new ProcessLockLostException();
+            }
+            $lastRenewal = time();
+        };
     }
 
     /**

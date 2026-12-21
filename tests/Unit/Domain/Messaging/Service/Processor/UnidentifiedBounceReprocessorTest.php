@@ -9,6 +9,7 @@ use PhpList\Core\Domain\Messaging\Service\Manager\BounceManager;
 use PhpList\Core\Domain\Messaging\Service\MessageParser;
 use PhpList\Core\Domain\Messaging\Service\Processor\BounceDataProcessor;
 use PhpList\Core\Domain\Messaging\Service\Processor\UnidentifiedBounceReprocessor;
+use PhpList\Core\Domain\Messaging\Exception\ProcessLockLostException;
 use PhpList\Core\Domain\Messaging\Model\Bounce;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -66,7 +67,30 @@ class UnidentifiedBounceReprocessorTest extends TestCase
             bounceDataProcessor: $this->dataProcessor,
             translator: new Translator('en'),
         );
-        $processor->process($this->io);
+        $heartbeats = 0;
+        $processor->process($this->io, function () use (&$heartbeats): void {
+            $heartbeats++;
+        });
+        $this->assertSame(3, $heartbeats);
+    }
+
+    public function testThrowingHeartbeatStopsBeforeTheNextBounce(): void
+    {
+        $this->bounceManager->method('findByStatus')->willReturn([$this->createBounce('H1', 'D1')]);
+        $this->messageParser->expects($this->never())->method('decodeBody');
+        $this->dataProcessor->expects($this->never())->method('process');
+
+        $processor = new UnidentifiedBounceReprocessor(
+            bounceManager: $this->bounceManager,
+            messageParser: $this->messageParser,
+            bounceDataProcessor: $this->dataProcessor,
+            translator: new Translator('en'),
+        );
+
+        $this->expectException(ProcessLockLostException::class);
+        $processor->process($this->io, static function (): void {
+            throw new ProcessLockLostException();
+        });
     }
 
     private function createBounce(string $header, string $data): Bounce

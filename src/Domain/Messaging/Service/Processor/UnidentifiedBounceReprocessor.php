@@ -30,7 +30,11 @@ class UnidentifiedBounceReprocessor
         $this->translator = $translator;
     }
 
-    public function process(SymfonyStyle $inputOutput): void
+    /**
+     * @param (callable(): void)|null $heartbeat Called once per row so the caller can keep its process lock alive
+     *                                           during long runs; it throws when processing must stop.
+     */
+    public function process(SymfonyStyle $inputOutput, ?callable $heartbeat = null): void
     {
         $inputOutput->section($this->translator->trans('Reprocessing unidentified bounces'));
         $bounces = $this->bounceManager->findByStatus(BounceStatus::UnidentifiedBounce->value);
@@ -41,6 +45,9 @@ class UnidentifiedBounceReprocessor
         $reparsed = 0;
         $reidentified = 0;
         foreach ($bounces as $bounce) {
+            if ($heartbeat !== null) {
+                $heartbeat();
+            }
             $count++;
             if ($count % 25 === 0) {
                 $inputOutput->writeln($this->translator->trans('%count% out of %total% processed', [

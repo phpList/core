@@ -62,6 +62,60 @@ class ProcessBouncesCommandTest extends TestCase
         $this->commandTester = new CommandTester($command);
     }
 
+    public function testLostLockInsideAPhaseStopsProcessing(): void
+    {
+        $command = new ProcessBouncesCommand(
+            lockService: $this->lockService,
+            logger: $this->logger,
+            protocolProcessors: [$this->protocolProcessor],
+            advancedRulesProcessor: $this->advancedRulesProcessor,
+            unidentifiedReprocessor: $this->unidentifiedReprocessor,
+            consecutiveBounceHandler: $this->consecutiveBounceHandler,
+            translator: $this->translator,
+            entityManager: $this->entityManager,
+            lockRenewInterval: 0,
+        );
+        $tester = new CommandTester($command);
+
+        $this->lockService->method('acquirePageLock')->willReturn($this->sendProcess(5));
+        $this->protocolProcessor->method('getProtocol')->willReturn('pop');
+        $this->protocolProcessor->method('process')->willReturn('');
+        // the first row of the reprocessor renews the lock, then another process takes it over
+        $this->unidentifiedReprocessor->expects($this->once())->method('process')
+            ->willReturnCallback(function ($io, callable $heartbeat): void {
+                $heartbeat();
+                $this->lockAlive = 0;
+                $heartbeat();
+                $this->fail('heartbeat must throw once the lock is lost');
+            });
+        $this->lockService->expects($this->exactly(2))->method('keepLock')->with(5);
+        $this->advancedRulesProcessor->expects($this->never())->method('process');
+        $this->consecutiveBounceHandler->expects($this->never())->method('handle');
+        $this->lockService->expects($this->once())->method('release')->with(5);
+
+        $tester->execute([]);
+
+        $this->assertStringContainsString('lock was lost', $tester->getDisplay());
+        $this->assertSame(1, $tester->getStatusCode());
+    }
+
+    public function testHeartbeatIsPassedToLongRunningLoops(): void
+    {
+        $this->lockService->method('acquirePageLock')->willReturn($this->sendProcess(5));
+        $this->protocolProcessor->method('getProtocol')->willReturn('pop');
+        $this->protocolProcessor->method('process')->willReturn('');
+        $this->unidentifiedReprocessor->expects($this->once())->method('process')
+            ->with($this->anything(), $this->isType('callable'));
+        $this->advancedRulesProcessor->expects($this->once())->method('process')
+            ->with($this->anything(), $this->anything(), $this->isType('callable'));
+        $this->consecutiveBounceHandler->expects($this->once())->method('handle')
+            ->with($this->anything(), $this->isType('callable'));
+
+        $this->commandTester->execute([]);
+
+        $this->assertSame(0, $this->commandTester->getStatusCode());
+    }
+
     private function sendProcess(int $id): SendProcess
     {
         return $this->createConfiguredMock(SendProcess::class, ['getId' => $id]);
