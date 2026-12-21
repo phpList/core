@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace PhpList\Core\Domain\Messaging\Repository;
 
 use DateTime;
+use Doctrine\ORM\Query;
 use PhpList\Core\Domain\Common\Repository\AbstractRepository;
 use PhpList\Core\Domain\Common\Repository\CursorPaginationTrait;
 use PhpList\Core\Domain\Common\Repository\Interfaces\PaginatableRepositoryInterface;
@@ -37,6 +38,8 @@ class SendProcessRepository extends AbstractRepository implements PaginatableRep
 
     public function findNewestAlive(string $page): ?SendProcess
     {
+        // Polled while waiting for another process, which renews its row with a DQL update: refresh an already
+        // managed instance, otherwise its stale updatedAt makes a live process look old enough to be taken over.
         return $this->createQueryBuilder('sp')
             ->where('sp.page = :page')
             ->andWhere('sp.alive > 0')
@@ -44,6 +47,7 @@ class SendProcessRepository extends AbstractRepository implements PaginatableRep
             ->orderBy('sp.started', 'DESC')
             ->setMaxResults(1)
             ->getQuery()
+            ->setHint(Query::HINT_REFRESH, true)
             ->getOneOrNullResult();
     }
 
