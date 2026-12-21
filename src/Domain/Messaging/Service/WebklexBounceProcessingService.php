@@ -108,6 +108,9 @@ class WebklexBounceProcessingService implements BounceProcessingServiceInterface
                 $processed = $this->bounceDataProcessor->process($bounce, $messageId, $userId, $bounceDate);
 
                 $this->processDelete($testMode, $processed, $message);
+                // write what processing the message only scheduled (e.g. the subscriber history entry of a bounced
+                // system message) before clear() detaches it; this has to happen here, per message, not in the command
+                $this->entityManager->flush();
                 // messages are independent: without this every flush() re-scans all Bounce/Subscriber entities
                 // loaded so far, which makes the run quadratic (same fix as NativeBounceProcessingService)
                 $this->entityManager->clear();

@@ -62,6 +62,9 @@ class NativeBounceProcessingService implements BounceProcessingServiceInterface
 
         for ($messageNumber = 1; $messageNumber <= $num; $messageNumber++) {
             $this->handleMessage($link, $messageNumber, $testMode);
+            // write what processing the message only scheduled (e.g. the subscriber history entry of a bounced system
+            // message) before clear() detaches it; this has to happen here, per message, not in the command
+            $this->entityManager->flush();
             // every message is independent: without this the identity map grows by a Bounce and a Subscriber per
             // message and each flush() re-scans all of them, which makes the whole run quadratic
             $this->entityManager->clear();
