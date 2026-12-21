@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace PhpList\Core\Tests\Unit\Domain\Messaging\Service;
 
 use PhpList\Core\Domain\Messaging\Exception\AttachmentFileNotFoundException;
+use PhpList\Core\Domain\Messaging\Exception\SubscriberNotFoundException;
 use PhpList\Core\Domain\Messaging\Model\Attachment;
 use PhpList\Core\Domain\Messaging\Service\AttachmentDownloadService;
+use PhpList\Core\Domain\Messaging\Service\AttachmentDownloadTokenService;
 use PhpList\Core\Domain\Subscription\Model\Subscriber;
 use PhpList\Core\Domain\Subscription\Repository\SubscriberRepository;
 use PHPUnit\Framework\TestCase;
@@ -39,48 +41,121 @@ final class AttachmentDownloadServiceTest extends TestCase
         }
     }
 
+    private function makeService(SubscriberRepository $repo): AttachmentDownloadService
+    {
+        return new AttachmentDownloadService(
+            $repo,
+            new Translator('en'),
+            new AttachmentDownloadTokenService('test-secret'),
+            $this->tempDir
+        );
+    }
+
+    private function token(int $id, string $scope): string
+    {
+        return (new AttachmentDownloadTokenService('test-secret'))->create($id, $scope);
+    }
+
+    private function attachmentWithFile(int $id): Attachment
+    {
+        file_put_contents($this->tempDir . '/secret.txt', 'secret');
+        $attachment = $this->createMock(Attachment::class);
+        $attachment->method('getId')->willReturn($id);
+        $attachment->method('getFilename')->willReturn('secret.txt');
+        $attachment->method('getMimeType')->willReturn('text/plain');
+
+        return $attachment;
+    }
+
+    /** @dataProvider rejectedUidProvider */
+    public function testRejectsUidsThatAreNotASignedTokenForThisAttachment(string $uid): void
+    {
+        $service = $this->makeService($this->createMock(SubscriberRepository::class));
+
+        $this->expectException(SubscriberNotFoundException::class);
+        $service->getDownloadable($this->attachmentWithFile(1), $uid);
+    }
+
+    public static function rejectedUidProvider(): array
+    {
+        $tokens = new AttachmentDownloadTokenService('test-secret');
+        $foreign = new AttachmentDownloadTokenService('other');
+
+        return [
+            'bare forward literal' => ['forwarded'],
+            'subscriber email' => ['alice@example.com'],
+            'empty' => [''],
+            'token of another attachment' => [$tokens->create(2, 'forwarded')],
+            'token signed with another secret' => [$foreign->create(1, 'forwarded')],
+        ];
+    }
+
+    public function testForwardTokenWorksForItsAttachmentOnly(): void
+    {
+        $service = $this->makeService($this->createMock(SubscriberRepository::class));
+
+        $dl = $service->getDownloadable($this->attachmentWithFile(1), $this->token(1, 'forwarded'));
+        $this->assertSame('secret.txt', $dl->filename);
+
+        $this->expectException(SubscriberNotFoundException::class);
+        $service->getDownloadable($this->attachmentWithFile(1), $this->token(2, 'forwarded'));
+    }
+
+    public function testRejectsValidTokenOfUnknownSubscriber(): void
+    {
+        $repo = $this->createMock(SubscriberRepository::class);
+        $repo->method('findOneByUniqueId')->willReturn(null);
+        $service = $this->makeService($repo);
+
+        $this->expectException(SubscriberNotFoundException::class);
+        $service->getDownloadable($this->attachmentWithFile(1), $this->token(1, 'gone'));
+    }
+
     public function testThrowsWhenFilenameIsEmpty(): void
     {
         $subscriberRepo = $this->createMock(SubscriberRepository::class);
-        $service = new AttachmentDownloadService($subscriberRepo, new Translator('en'), $this->tempDir);
+        $service = $this->makeService($subscriberRepo);
 
         $attachment = $this->createMock(Attachment::class);
+        $attachment->method('getId')->willReturn(7);
         $attachment->method('getFilename')->willReturn('');
 
         $this->expectException(AttachmentFileNotFoundException::class);
-        $service->getDownloadable($attachment, 'forwarded');
+        $service->getDownloadable($attachment, $this->token(7, 'forwarded'));
     }
 
     public function testThrowsWhenFileDoesNotExist(): void
     {
         $subscriberRepo = $this->createMock(SubscriberRepository::class);
-        $service = new AttachmentDownloadService($subscriberRepo, new Translator('en'), $this->tempDir);
+        $service = $this->makeService($subscriberRepo);
 
         $attachment = $this->createMock(Attachment::class);
+        $attachment->method('getId')->willReturn(7);
         $attachment->method('getFilename')->willReturn('missing-file.pdf');
 
         $this->expectException(AttachmentFileNotFoundException::class);
-        $service->getDownloadable($attachment, 'forwarded');
+        $service->getDownloadable($attachment, $this->token(7, 'forwarded'));
     }
 
     public function testReturnsDownloadableWithExplicitMimeType(): void
     {
         $subscriberRepo = $this->createMock(SubscriberRepository::class);
         $subscriberRepo
-            ->method('findOneByEmail')
-            ->with('user@example.com')
+            ->method('findOneByUniqueId')
+            ->with('abc123')
             ->willReturn(new Subscriber('user@example.com'));
-        $service = new AttachmentDownloadService($subscriberRepo, new Translator('en'), $this->tempDir);
+        $service = $this->makeService($subscriberRepo);
 
         $filename = 'doc.pdf';
         $content = '%PDF-1.4\n';
         file_put_contents($this->tempDir . '/' . $filename, $content);
 
         $attachment = $this->createMock(Attachment::class);
+        $attachment->method('getId')->willReturn(7);
         $attachment->method('getFilename')->willReturn($filename);
         $attachment->method('getMimeType')->willReturn('application/pdf');
 
-        $dl = $service->getDownloadable($attachment, 'user@example.com');
+        $dl = $service->getDownloadable($attachment, $this->token(7, 'abc123'));
 
         $this->assertSame($filename, $dl->filename);
         $this->assertSame('application/pdf', $dl->mimeType);
@@ -92,20 +167,21 @@ final class AttachmentDownloadServiceTest extends TestCase
     {
         $subscriberRepo = $this->createMock(SubscriberRepository::class);
         $subscriberRepo
-            ->method('findOneByEmail')
-            ->with('user@example.com')
+            ->method('findOneByUniqueId')
+            ->with('abc123')
             ->willReturn(new Subscriber('user@example.com'));
-        $service = new AttachmentDownloadService($subscriberRepo, new Translator('en'), $this->tempDir);
+        $service = $this->makeService($subscriberRepo);
 
         $filename = 'note.txt';
         $content = "Hello, world!\n";
         file_put_contents($this->tempDir . '/' . $filename, $content);
 
         $attachment = $this->createMock(Attachment::class);
+        $attachment->method('getId')->willReturn(7);
         $attachment->method('getFilename')->willReturn($filename);
         $attachment->method('getMimeType')->willReturn(null);
 
-        $dl = $service->getDownloadable($attachment, 'user@example.com');
+        $dl = $service->getDownloadable($attachment, $this->token(7, 'abc123'));
 
         $this->assertSame($filename, $dl->filename);
         // Symfony MimeTypes should detect text/plain for .txt

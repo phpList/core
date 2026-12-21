@@ -429,12 +429,11 @@ class SubscriberRepository extends AbstractRepository implements PaginatableRepo
     public function distinctUsersWithBouncesConfirmedNotBlacklisted(): array
     {
         return $this->createQueryBuilder('s')
-            ->select('s.id')
             ->where('s.bounceCount > 0')
             ->andWhere('s.confirmed = 1')
             ->andWhere('s.blacklisted = 0')
             ->getQuery()
-            ->getScalarResult();
+            ->getResult();
     }
 
     public function decrementBounceCount(Subscriber $subscriber): void

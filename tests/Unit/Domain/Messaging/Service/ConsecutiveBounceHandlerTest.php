@@ -194,6 +194,20 @@ class ConsecutiveBounceHandlerTest extends TestCase
         $this->handler->handle($this->io);
     }
 
+    public function testHeartbeatIsCalledPerSubscriber(): void
+    {
+        $this->subscriberRepository->method('distinctUsersWithBouncesConfirmedNotBlacklisted')
+            ->willReturn([$this->makeSubscriber(1), $this->makeSubscriber(2)]);
+        $this->bounceManager->method('getUserMessageHistoryWithBounces')->willReturn([]);
+
+        $heartbeats = 0;
+        $this->handler->handle($this->io, function () use (&$heartbeats): void {
+            $heartbeats++;
+        });
+
+        $this->assertSame(2, $heartbeats);
+    }
+
     private function makeSubscriber(int $id): Subscriber
     {
         $subscriber = $this->createMock(Subscriber::class);

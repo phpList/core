@@ -183,6 +183,10 @@ class AdvancedBounceRulesProcessorTest extends TestCase
             translator: $translator,
         );
 
-        $processor->process($this->io, 2);
+        $heartbeats = 0;
+        $processor->process($this->io, 2, function () use (&$heartbeats): void {
+            $heartbeats++;
+        });
+        $this->assertSame(3, $heartbeats);
     }
 }

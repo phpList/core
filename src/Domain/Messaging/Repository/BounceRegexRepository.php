@@ -27,6 +27,6 @@ class BounceRegexRepository extends AbstractRepository implements PaginatableRep
     /** @return BounceRegex[] */
     public function fetchActiveOrdered(): array
     {
-        return $this->findBy(['active' => true], ['listOrder' => 'ASC']);
+        return $this->findBy(['status' => 'active'], ['listOrder' => 'ASC']);
     }
 }

@@ -79,6 +79,39 @@ class BounceManagerTest extends TestCase
         $this->manager->delete($model);
     }
 
+    public function testDeleteAlsoRemovesRowsPointingAtTheBounce(): void
+    {
+        $bounce = new Bounce();
+        $reflection = new \ReflectionProperty(Bounce::class, 'id');
+        $reflection->setValue($bounce, 77);
+
+        $link = new UserMessageBounce(77, new \DateTime());
+        $regexLink = new \PhpList\Core\Domain\Messaging\Model\BounceRegexBounce(3, 77);
+        $this->userMessageBounceRepository->expects($this->once())
+            ->method('findBy')
+            ->with(['bounceId' => 77])
+            ->willReturn([$link]);
+        $regexRepository = $this->createMock(\Doctrine\ORM\EntityRepository::class);
+        $regexRepository->expects($this->once())->method('findBy')->with(['bounceId' => 77])->willReturn([$regexLink]);
+        $this->entityManager->method('getRepository')
+            ->with(\PhpList\Core\Domain\Messaging\Model\BounceRegexBounce::class)
+            ->willReturn($regexRepository);
+
+        $removed = [];
+        $this->entityManager->expects($this->exactly(2))
+            ->method('remove')
+            ->willReturnCallback(function (object $entity) use (&$removed) {
+                $removed[] = $entity;
+            });
+        $this->entityManager->expects($this->never())->method('createQuery');
+        $this->entityManager->expects($this->once())->method('flush');
+        $this->repository->expects($this->once())->method('remove')->with($bounce);
+
+        $this->manager->delete($bounce);
+
+        $this->assertSame([$link, $regexLink], $removed);
+    }
+
     public function testGetAllReturnsArray(): void
     {
         $expected = [new Bounce(), new Bounce()];
