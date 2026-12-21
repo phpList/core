@@ -88,8 +88,16 @@ class ProcessBouncesCommandTest extends TestCase
                 $heartbeat();
                 $this->fail('heartbeat must throw once the lock is lost');
             });
+        $events = [];
         $this->lockService->expects($this->exactly(3))->method('keepLock')->with(5)
-            ->willReturnCallback(fn(): bool => $this->lockAlive > 0);
+            ->willReturnCallback(function () use (&$events): bool {
+                $events[] = $this->lockAlive > 0 ? 'renewed' : 'lost';
+
+                return $this->lockAlive > 0;
+            });
+        $this->entityManager->method('flush')->willReturnCallback(function () use (&$events): void {
+            $events[] = 'flush';
+        });
         $this->advancedRulesProcessor->expects($this->never())->method('process');
         $this->consecutiveBounceHandler->expects($this->never())->method('handle');
         $this->lockService->expects($this->once())->method('release')->with(5);
@@ -98,6 +106,8 @@ class ProcessBouncesCommandTest extends TestCase
 
         $this->assertStringContainsString('lock was lost', $tester->getDisplay());
         $this->assertSame(1, $tester->getStatusCode());
+        // what earlier rows scheduled is written before processing stops
+        $this->assertSame(['lost', 'flush'], array_slice($events, -2));
     }
 
     public function testHeartbeatIsPassedToLongRunningLoops(): void

@@ -181,6 +181,9 @@ class ProcessBouncesCommand extends Command
                 return;
             }
             if (!$this->renewLock($lock, $inputOutput)) {
+                // the heartbeat runs between rows, so what is scheduled belongs to completed rows (e.g. history
+                // entries next to already executed updates): write it before stopping
+                $this->entityManager->flush();
                 throw new ProcessLockLostException();
             }
             $lastRenewal = time();
