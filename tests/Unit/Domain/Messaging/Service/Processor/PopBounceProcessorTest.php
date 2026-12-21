@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PhpList\Core\Tests\Unit\Domain\Messaging\Service\Processor;
 
+use InvalidArgumentException;
 use PhpList\Core\Domain\Messaging\Service\BounceProcessingServiceInterface;
 use PhpList\Core\Domain\Messaging\Service\Processor\PopBounceProcessor;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -47,8 +48,8 @@ class PopBounceProcessorTest extends TestCase
         $this->service->expects($this->exactly(3))
             ->method('processMailbox')
             ->willReturnCallback(function (string $mailbox, int $max, bool $test) {
-                $expectedThird = '{pop.example.com:110}Custom';
-                $expectedFirst = '{pop.example.com:110}INBOX';
+                $expectedThird = '{pop.example.com:110/imap/ssl}Custom';
+                $expectedFirst = '{pop.example.com:110/imap/ssl}INBOX';
                 $this->assertSame(100, $max);
                 $this->assertTrue($test);
                 if ($mailbox === $expectedFirst) {
@@ -64,16 +65,23 @@ class PopBounceProcessorTest extends TestCase
         $this->assertSame('AAC', $result);
     }
 
-    public function testPortMayCarryConnectionFlags(): void
-    {
+    /** @dataProvider connectionSettingsProvider */
+    public function testConnectionFlagsAreBuiltFromSettings(
+        string $protocol,
+        string $encryption,
+        bool $validateCert,
+        string $expectedMailbox,
+    ): void {
         $processor = new PopBounceProcessor(
             $this->service,
             'pop.example.com',
-            '110/pop3/notls',
+            995,
             'INBOX',
-            new Translator('en')
+            new Translator('en'),
+            $protocol,
+            $encryption,
+            $validateCert,
         );
-
         $this->input->method('getOption')->willReturnMap([
             ['test', false],
             ['maximum', 10],
@@ -81,9 +89,47 @@ class PopBounceProcessorTest extends TestCase
 
         $this->service->expects($this->once())
             ->method('processMailbox')
-            ->with('{pop.example.com:110/pop3/notls}INBOX', 10, false)
+            ->with($expectedMailbox, 10, false)
             ->willReturn('OK');
 
         $this->assertSame('OK', $processor->process($this->input, $this->io));
+    }
+
+    public static function connectionSettingsProvider(): array
+    {
+        return [
+            'phplist3 "995/pop3/ssl/novalidate-cert"' => [
+                'pop3', 'ssl', false, '{pop.example.com:995/pop3/ssl/novalidate-cert}INBOX',
+            ],
+            'implicit tls' => ['imap', 'tls', true, '{pop.example.com:995/imap/ssl}INBOX'],
+            'starttls' => ['IMAP', 'starttls', true, '{pop.example.com:995/imap/tls}INBOX'],
+            'no encryption' => ['pop3', '', true, '{pop.example.com:995/pop3/notls}INBOX'],
+        ];
+    }
+
+    /** @dataProvider invalidSettingsProvider */
+    public function testUnsupportedSettingsAreRejected(string $protocol, string $encryption): void
+    {
+        $processor = new PopBounceProcessor(
+            $this->service,
+            'pop.example.com',
+            995,
+            'INBOX',
+            new Translator('en'),
+            $protocol,
+            $encryption,
+        );
+        $this->service->expects($this->never())->method('processMailbox');
+
+        $this->expectException(InvalidArgumentException::class);
+        $processor->process($this->input, $this->io);
+    }
+
+    public static function invalidSettingsProvider(): array
+    {
+        return [
+            'unknown protocol' => ['nntp', 'ssl'],
+            'unknown encryption' => ['imap', 'whatever'],
+        ];
     }
 }

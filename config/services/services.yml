@@ -211,6 +211,7 @@ services:
       $username: '%bounce.email%'
       $password: '%bounce.imap.password%'
       $protocol: '%bounce.imap.protocol%'
+      $validateCert: '%bounce.imap.validate_cert%'
 
   PhpList\Core\Domain\Common\Mail\NativeImapMailReader:
     arguments:

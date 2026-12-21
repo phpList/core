@@ -9,6 +9,9 @@ services:
       $host: '%bounce.imap.host%'
       $port: '%bounce.imap.port%'
       $mailboxNames: '%bounce.imap.mailbox_name%'
+      $protocol: '%bounce.imap.protocol%'
+      $encryption: '%bounce.imap.encryption%'
+      $validateCert: '%bounce.imap.validate_cert%'
     tags: ['phplist.bounce_protocol_processor']
 
   PhpList\Core\Domain\Messaging\Service\Processor\MboxBounceProcessor:
