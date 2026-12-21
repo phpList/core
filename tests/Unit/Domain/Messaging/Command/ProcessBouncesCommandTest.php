@@ -363,6 +363,7 @@ class ProcessBouncesCommandTest extends TestCase
 
         $this->commandTester->execute([]);
 
-        $this->assertSame(['flush', 'handle', 'flush'], $order);
+        // after the lock, after each of the three phases, and after the consecutive bounce handler
+        $this->assertSame(['flush', 'flush', 'flush', 'flush', 'handle', 'flush'], $order);
     }
 }

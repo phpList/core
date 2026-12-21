@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace PhpList\Core\Tests\Unit\Domain\Messaging\Service;
 
-use Doctrine\ORM\EntityManagerInterface;
 use PhpList\Core\Domain\Messaging\Service\SubscriberBlacklistService;
 use PhpList\Core\Domain\Subscription\Model\Subscriber;
 use PhpList\Core\Domain\Subscription\Model\UserBlacklist;
@@ -18,7 +17,6 @@ use Symfony\Component\Translation\Translator;
 
 class SubscriberBlacklistServiceTest extends TestCase
 {
-    private EntityManagerInterface&MockObject $entityManager;
     private SubscriberBlacklistManager&MockObject $blacklistManager;
     private SubscriberHistoryManager&MockObject $historyManager;
     private RequestStack $requestStack;
@@ -26,13 +24,11 @@ class SubscriberBlacklistServiceTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->entityManager = $this->createMock(EntityManagerInterface::class);
         $this->blacklistManager = $this->createMock(SubscriberBlacklistManager::class);
         $this->historyManager = $this->createMock(SubscriberHistoryManager::class);
         $this->requestStack = new RequestStack();
 
         $this->subject = new SubscriberBlacklistService(
-            $this->entityManager,
             $this->blacklistManager,
             $this->historyManager,
             $this->requestStack,

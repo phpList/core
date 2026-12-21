@@ -151,6 +151,8 @@ class ProcessBouncesCommand extends Command
 
         foreach ($phases as $phase) {
             $phase();
+            // write what the phase scheduled (e.g. blacklistings), so the next phase's queries see it
+            $this->entityManager->flush();
             if (!$this->renewLock($lock, $inputOutput)) {
                 return null;
             }
