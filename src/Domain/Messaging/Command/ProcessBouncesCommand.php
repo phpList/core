@@ -84,7 +84,7 @@ class ProcessBouncesCommand extends Command
         $this->entityManager->flush();
         $lock = $sendProcess?->getId();
 
-        if (($lock ?? 0) === 0) {
+        if (empty($lock)) {
             $forceLockFailed = $this->translator->trans('Could not apply force lock. Aborting.');
             $lockFailed = $this->translator->trans('Another bounce processing is already running. Aborting.');
 
@@ -188,19 +188,17 @@ class ProcessBouncesCommand extends Command
     /**
      * Refreshes the lock's stale-detection timestamp between phases so a healthy run is not taken over by another
      * process. Returns false when the lock was lost (killed by --force or declared stale), so processing must stop.
-     * A lost lock is checked before renewing, because renewing would revive a dead lock row.
+     * Renewing only touches a live row, so checking and renewing are one atomic step and a dead row is not revived.
      */
     private function renewLock(int $lock, SymfonyStyle $inputOutput): bool
     {
-        if ($this->lockService->checkLock($lock) <= 0) {
+        if (!$this->lockService->keepLock($lock)) {
             $message = 'Bounce processing lock was lost to another process. Aborting.';
             $this->logger->warning($message);
             $inputOutput->error($this->translator->trans($message));
 
             return false;
         }
-
-        $this->lockService->keepLock($lock);
 
         return true;
     }

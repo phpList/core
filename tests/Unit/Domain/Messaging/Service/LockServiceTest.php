@@ -182,8 +182,8 @@ class LockServiceTest extends TestCase
             $this->entityManager,
         );
 
-        $this->repo->expects($this->once())->method('incrementAlive')->with(5);
-        $service->keepLock(5);
+        $this->repo->expects($this->once())->method('incrementAlive')->with(5)->willReturn(false);
+        $this->assertFalse($service->keepLock(5));
 
         $this->repo->expects($this->once())->method('getAliveValue')->with(5)->willReturn(7);
         $this->assertSame(7, $service->checkLock(5));

@@ -39,7 +39,7 @@ class ProcessBouncesCommandTest extends TestCase
     {
         $this->lockService = $this->createMock(LockService::class);
         $this->lockAlive = 1;
-        $this->lockService->method('checkLock')->willReturnCallback(fn(): int => $this->lockAlive);
+        $this->lockService->method('keepLock')->willReturnCallback(fn(): bool => $this->lockAlive > 0);
         $this->logger = $this->createMock(LoggerInterface::class);
         $this->protocolProcessor = $this->createMock(BounceProtocolProcessor::class);
         $this->advancedRulesProcessor = $this->createMock(AdvancedBounceRulesProcessor::class);
@@ -88,7 +88,8 @@ class ProcessBouncesCommandTest extends TestCase
                 $heartbeat();
                 $this->fail('heartbeat must throw once the lock is lost');
             });
-        $this->lockService->expects($this->exactly(2))->method('keepLock')->with(5);
+        $this->lockService->expects($this->exactly(3))->method('keepLock')->with(5)
+            ->willReturnCallback(fn(): bool => $this->lockAlive > 0);
         $this->advancedRulesProcessor->expects($this->never())->method('process');
         $this->consecutiveBounceHandler->expects($this->never())->method('handle');
         $this->lockService->expects($this->once())->method('release')->with(5);
@@ -146,7 +147,7 @@ class ProcessBouncesCommandTest extends TestCase
         $this->lockAlive = 0;
         $this->lockService->method('acquirePageLock')->willReturn($this->sendProcess(123));
         $this->lockService->expects($this->once())->method('release')->with(123);
-        $this->lockService->expects($this->never())->method('keepLock');
+        $this->lockService->expects($this->once())->method('keepLock')->with(123)->willReturn(false);
 
         $this->protocolProcessor->method('getProtocol')->willReturn('pop');
         $this->protocolProcessor->method('process')->willReturn('');

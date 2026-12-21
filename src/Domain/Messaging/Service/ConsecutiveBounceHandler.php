@@ -43,8 +43,8 @@ class ConsecutiveBounceHandler
     }
 
     /**
-     * @param (callable(): void)|null $heartbeat Called once per subscriber so the caller can keep its process lock alive
-     *                                           during long runs; it throws when processing must stop.
+     * @param (callable(): void)|null $heartbeat Called once per subscriber so the caller can keep its process lock
+     *                                          alive during long runs; it throws when processing must stop.
      */
     public function handle(SymfonyStyle $io, ?callable $heartbeat = null): void
     {

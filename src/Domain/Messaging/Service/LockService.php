@@ -107,9 +107,10 @@ class LockService
         }
     }
 
-    public function keepLock(int $processId): void
+    /** Renews the lock. Returns false when it was lost (marked dead or deleted by another process). */
+    public function keepLock(int $processId): bool
     {
-        $this->repo->incrementAlive($processId);
+        return $this->repo->incrementAlive($processId);
     }
 
     public function checkLock(int $processId): int
