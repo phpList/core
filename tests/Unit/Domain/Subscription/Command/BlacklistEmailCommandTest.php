@@ -86,10 +86,21 @@ class BlacklistEmailCommandTest extends TestCase
         $subscriber = $this->subscriber('a@example.com');
         $this->subscribers->method('findOneByUniqueId')->with('uid1')->willReturn($subscriber);
         $this->manager->method('isEmailBlacklisted')->willReturn(false);
+        $order = [];
         $this->service->expects($this->once())->method('blacklist')
-            ->with($subscriber, 'blacklisted due to spam complaints');
+            ->with($subscriber, 'blacklisted due to spam complaints')
+            ->willReturnCallback(function () use (&$order): void {
+                $order[] = 'blacklist';
+            });
+        // the service only schedules the changes, the command writes them
+        $this->entityManager->expects($this->once())->method('flush')
+            ->willReturnCallback(function () use (&$order): void {
+                $order[] = 'flush';
+            });
 
         $this->tester->execute(['--uid' => 'uid1']);
+
+        $this->assertSame(['blacklist', 'flush'], $order);
 
         $this->assertSame(0, $this->tester->getStatusCode());
         $this->assertStringContainsString('OK a@example.com', $this->tester->getDisplay());

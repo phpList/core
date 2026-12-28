@@ -112,6 +112,8 @@ class BlacklistEmailCommand extends Command
 
         if ($subscriber !== null) {
             $this->blacklistService->blacklist($subscriber, self::REASON);
+            // written first, so the lookup below finds the new entry
+            $this->entityManager->flush();
             if ($date !== null) {
                 $this->blacklistManager->getBlacklistInfo($address)?->setAdded($date);
                 $this->entityManager->flush();

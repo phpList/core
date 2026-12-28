@@ -8,6 +8,7 @@ use DateTime;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use PhpList\Core\Domain\Messaging\Model\Bounce;
+use PhpList\Core\Domain\Messaging\Model\BounceRegexBounce;
 use PhpList\Core\Domain\Messaging\Model\UserMessage;
 use PhpList\Core\Domain\Messaging\Model\UserMessageBounce;
 use PhpList\Core\Domain\Messaging\Repository\BounceRepository;
@@ -59,6 +60,21 @@ class BounceManager
 
     public function delete(Bounce $bounce): void
     {
+        // deleteBounce(): the bounce and every row that points at it.
+        // All removals are scheduled on the unit of work and written by the single flush below, which Doctrine runs in
+        // one transaction: either the bounce and all its child rows are deleted, or none are. Going through the ORM
+        // (not bulk DELETE queries) also lets the removal events reach SearchIndexDoctrineListener, which dispatches
+        // the search deletions only after that transaction has committed.
+        if ($bounce->getId() !== null) {
+            $children = [
+                ...$this->userMessageBounceRepo->findBy(['bounceId' => $bounce->getId()]),
+                ...$this->entityManager->getRepository(BounceRegexBounce::class)
+                    ->findBy(['bounceId' => $bounce->getId()]),
+            ];
+            foreach ($children as $child) {
+                $this->entityManager->remove($child);
+            }
+        }
         $this->bounceRepository->remove($bounce);
         $this->entityManager->flush();
     }

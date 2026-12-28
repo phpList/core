@@ -15,8 +15,11 @@ class MboxBounceProcessor implements BounceProtocolProcessor
     private BounceProcessingServiceInterface $processingService;
     private TranslatorInterface $translator;
 
-    public function __construct(BounceProcessingServiceInterface $processingService, TranslatorInterface $translator)
-    {
+    public function __construct(
+        BounceProcessingServiceInterface $processingService,
+        TranslatorInterface $translator,
+        private readonly string $defaultMailbox = '',
+    ) {
         $this->processingService = $processingService;
         $this->translator = $translator;
     }
@@ -31,7 +34,7 @@ class MboxBounceProcessor implements BounceProtocolProcessor
         $testMode = (bool)$input->getOption('test');
         $max = (int)$input->getOption('maximum');
 
-        $file = (string)$input->getOption('mailbox');
+        $file = (string)$input->getOption('mailbox') ?: $this->defaultMailbox;
         if (!$file) {
             $inputOutput->error($this->translator->trans('mbox file path must be provided with --mailbox.'));
             throw new RuntimeException('Missing --mailbox for mbox protocol');

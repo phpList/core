@@ -20,6 +20,7 @@ class AttachmentDownloadService
     public function __construct(
         private readonly SubscriberRepository $subscriberRepository,
         private readonly TranslatorInterface $translator,
+        private readonly AttachmentDownloadTokenService $tokenService,
         #[Autowire('%messaging.attachment.repository_path%')]
         private readonly string $attachmentRepositoryPath = '/tmp',
     ) {
@@ -27,7 +28,7 @@ class AttachmentDownloadService
 
     public function getDownloadable(Attachment $attachment, string $uid): DownloadableAttachment
     {
-        $this->validateUid($uid);
+        $this->validateUid($attachment, $uid);
 
         $original = $attachment->getFilename();
         if ($original === null || $original === '') {
@@ -56,14 +57,27 @@ class AttachmentDownloadService
         );
     }
 
-    private function validateUid(string $uid): void
+    /**
+     * Only signed tokens (see AttachmentDownloadTokenService) are accepted.
+     *
+     * Intentional compatibility break: links in campaigns sent before signed tokens were introduced carry the raw
+     * subscriber email or the literal `forwarded` as `uid`. They are rejected on purpose, because accepting them
+     * would let anyone who knows an email address (or guesses `forwarded`) download the attachment.
+     *
+     * @throws SubscriberNotFoundException
+     */
+    private function validateUid(Attachment $attachment, string $uid): void
     {
-        if ($uid === Attachment::FORWARD) {
+        $scope = $this->tokenService->verify((int) $attachment->getId(), $uid);
+        if ($scope === null) {
+            throw new SubscriberNotFoundException();
+        }
+
+        if ($this->tokenService->isForwardScope($scope)) {
             return;
         }
 
-        $subscriber = $this->subscriberRepository->findOneByEmail($uid);
-        if ($subscriber === null) {
+        if ($this->subscriberRepository->findOneByUniqueId($scope) === null) {
             throw new SubscriberNotFoundException();
         }
     }

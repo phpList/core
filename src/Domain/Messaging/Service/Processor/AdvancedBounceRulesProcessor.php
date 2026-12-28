@@ -24,7 +24,11 @@ class AdvancedBounceRulesProcessor
     ) {
     }
 
-    public function process(SymfonyStyle $io, int $batchSize): void
+    /**
+     * @param (callable(): void)|null $heartbeat Called once per row so the caller can keep its process lock alive
+     *                                           during long runs; it throws when processing must stop.
+     */
+    public function process(SymfonyStyle $io, int $batchSize, ?callable $heartbeat = null): void
     {
         $io->section($this->translator->trans('Processing bounces based on active bounce rules'));
 
@@ -48,6 +52,9 @@ class AdvancedBounceRulesProcessor
             }
 
             foreach ($batch as $row) {
+                if ($heartbeat !== null) {
+                    $heartbeat();
+                }
                 $fromId = $row['umb']->getId();
 
                 $bounce = $row['bounce'];
@@ -96,7 +103,6 @@ class AdvancedBounceRulesProcessor
     private function incrementRuleCounters($rule, Bounce $bounce): void
     {
         $this->ruleManager->incrementCount($rule);
-        $rule->setCount($rule->getCount() + 1);
         $this->ruleManager->linkRuleToBounce($rule, $bounce);
     }
 

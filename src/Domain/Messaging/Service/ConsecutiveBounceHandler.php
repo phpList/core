@@ -42,7 +42,11 @@ class ConsecutiveBounceHandler
         $this->blacklistThreshold = $blacklistThreshold;
     }
 
-    public function handle(SymfonyStyle $io): void
+    /**
+     * @param (callable(): void)|null $heartbeat Called once per subscriber so the caller can keep its process lock
+     *                                          alive during long runs; it throws when processing must stop.
+     */
+    public function handle(SymfonyStyle $io, ?callable $heartbeat = null): void
     {
         $io->section($this->translator->trans('Identifying consecutive bounces'));
 
@@ -57,6 +61,9 @@ class ConsecutiveBounceHandler
 
         $processed = 0;
         foreach ($users as $user) {
+            if ($heartbeat !== null) {
+                $heartbeat();
+            }
             $this->processUser($user);
             $processed++;
 

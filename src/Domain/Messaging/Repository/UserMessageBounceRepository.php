@@ -249,17 +249,59 @@ class UserMessageBounceRepository extends AbstractRepository implements
      */
     public function getPaginatedWithJoinNoRelation(int $fromId, int $limit): array
     {
-        return $this->getEntityManager()
-            ->createQueryBuilder()
-            ->select('umb', 'bounce')
-            ->from(UserMessageBounce::class, 'umb')
-            ->innerJoin(Bounce::class, 'bounce', 'ON', 'bounce.id = umb.bounce')
-            ->where('umb.id > :id')
-            ->setParameter('id', $fromId)
-            ->orderBy('umb.id', 'ASC')
-            ->setMaxResults($limit)
-            ->getQuery()
-            ->getResult();
+        $entityManager = $this->getEntityManager();
+
+        // links whose bounce is missing are skipped, so a scanned page can yield no rows while later pages still
+        // do: keep scanning until rows are found or the links are exhausted, so callers never mistake an empty
+        // filtered page for the end of the data
+        while (true) {
+            /** @var UserMessageBounce[] $links */
+            $links = $entityManager->createQueryBuilder()
+                ->select('umb')
+                ->from(UserMessageBounce::class, 'umb')
+                ->where('umb.id > :id')
+                ->setParameter('id', $fromId)
+                ->orderBy('umb.id', 'ASC')
+                ->setMaxResults($limit)
+                ->getQuery()
+                ->getResult();
+            if ($links === []) {
+                return [];
+            }
+
+            // selecting both entities through an entity join does not give keyed rows in Doctrine, so load the
+            // bounces of this batch separately and combine them (inner join semantics: links without bounce are
+            // skipped)
+            $bounceIds = array_values(array_unique(array_map(
+                static fn(UserMessageBounce $umb) => $umb->getBounceId(),
+                $links
+            )));
+            $bouncesById = [];
+            /** @var Bounce[] $bounces */
+            $bounces = $entityManager->createQueryBuilder()
+                ->select('b')
+                ->from(Bounce::class, 'b')
+                ->where('b.id IN (:ids)')
+                ->setParameter('ids', $bounceIds)
+                ->getQuery()
+                ->getResult();
+            foreach ($bounces as $bounce) {
+                $bouncesById[$bounce->getId()] = $bounce;
+            }
+
+            $rows = [];
+            foreach ($links as $link) {
+                if (isset($bouncesById[$link->getBounceId()])) {
+                    $rows[] = ['umb' => $link, 'bounce' => $bouncesById[$link->getBounceId()]];
+                }
+            }
+
+            if ($rows !== [] || count($links) < $limit) {
+                return $rows;
+            }
+
+            $fromId = $links[array_key_last($links)]->getId();
+        }
     }
 
     /**
@@ -271,22 +313,15 @@ class UserMessageBounceRepository extends AbstractRepository implements
      */
     public function getUserMessageHistoryWithBounces(Subscriber $subscriber): array
     {
-        return $this->getEntityManager()
-            ->createQueryBuilder()
-            ->select('um', 'umb', 'b')
+        // Entity joins on unrelated entities hydrate unpredictably in Doctrine (flat, de-duplicated lists),
+        // so fetch the three parts separately and combine them like the legacy left join does:
+        // one row per sent message and per bounce on it, or one row with null bounce data.
+        $entityManager = $this->getEntityManager();
+
+        /** @var UserMessage[] $userMessages */
+        $userMessages = $entityManager->createQueryBuilder()
+            ->select('um')
             ->from(UserMessage::class, 'um')
-            ->leftJoin(
-                join: UserMessageBounce::class,
-                alias: 'umb',
-                conditionType: 'ON',
-                condition: 'umb.messageId = IDENTITY(um.message) AND umb.userId = IDENTITY(um.user)'
-            )
-            ->leftJoin(
-                join: Bounce::class,
-                alias: 'b',
-                conditionType: 'ON',
-                condition: 'b.id = umb.bounceId'
-            )
             ->where('um.user = :userId')
             ->andWhere('um.status = :status')
             ->setParameter('userId', $subscriber->getId())
@@ -294,5 +329,54 @@ class UserMessageBounceRepository extends AbstractRepository implements
             ->orderBy('um.createdAt', 'DESC')
             ->getQuery()
             ->getResult();
+        if ($userMessages === []) {
+            return [];
+        }
+
+        /** @var UserMessageBounce[] $links */
+        $links = $entityManager->createQueryBuilder()
+            ->select('umb')
+            ->from(UserMessageBounce::class, 'umb')
+            ->where('umb.userId = :userId')
+            ->setParameter('userId', $subscriber->getId())
+            ->getQuery()
+            ->getResult();
+
+        $bouncesById = [];
+        $bounceIds = array_values(
+            array_unique(array_map(static fn(UserMessageBounce $umb) => $umb->getBounceId(), $links))
+        );
+        if ($bounceIds !== []) {
+            /** @var Bounce[] $bounces */
+            $bounces = $entityManager->createQueryBuilder()
+                ->select('b')
+                ->from(Bounce::class, 'b')
+                ->where('b.id IN (:ids)')
+                ->setParameter('ids', $bounceIds)
+                ->getQuery()
+                ->getResult();
+            foreach ($bounces as $bounce) {
+                $bouncesById[$bounce->getId()] = $bounce;
+            }
+        }
+
+        $linksByMessage = [];
+        foreach ($links as $link) {
+            $linksByMessage[$link->getMessageId()][] = $link;
+        }
+
+        $rows = [];
+        foreach ($userMessages as $userMessage) {
+            $messageLinks = $linksByMessage[$userMessage->getMessage()->getId()] ?? [];
+            if ($messageLinks === []) {
+                $rows[] = ['um' => $userMessage, 'umb' => null, 'b' => null];
+                continue;
+            }
+            foreach ($messageLinks as $link) {
+                $rows[] = ['um' => $userMessage, 'umb' => $link, 'b' => $bouncesById[$link->getBounceId()] ?? null];
+            }
+        }
+
+        return $rows;
     }
 }

@@ -58,6 +58,44 @@ class WebklexImapClientFactoryTest extends TestCase
         $this->assertSame('BOUNCES', $factory->getFolderName());
     }
 
+    public function testCertValidationCanBeDisabled(): void
+    {
+        $factory = new WebklexImapClientFactory(
+            clientManager: $this->manager,
+            mailbox: 'imap.example.com',
+            host: 'imap.example.com',
+            username: 'u',
+            password: 'p',
+            protocol: 'imap',
+            port: 993,
+            validateCert: false,
+        );
+
+        $this->manager->expects($this->once())->method('make')
+            ->with($this->callback(fn(array $cfg) => $cfg['validate_cert'] === false))
+            ->willReturn($this->createMock(Client::class));
+
+        $factory->makeForMailbox();
+    }
+
+    public function testPop3IsRejectedWithAClearError(): void
+    {
+        $factory = new WebklexImapClientFactory(
+            clientManager: $this->manager,
+            mailbox: 'pop.example.com',
+            host: 'pop.example.com',
+            username: 'u',
+            password: 'p',
+            protocol: 'pop3',
+            port: 995,
+        );
+        $this->manager->expects($this->never())->method('make');
+
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('needs the PHP imap extension');
+        $factory->makeForMailbox();
+    }
+
     public function testGetFolderNameDefaultsToInbox(): void
     {
         $factory = new WebklexImapClientFactory(

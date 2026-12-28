@@ -116,40 +116,48 @@ class UserMessageBounceElasticsearchHybridReader implements UserMessageBounceRep
     /** @return array<int, array{umb: UserMessageBounceRecordInterface, bounce: Bounce}> */
     public function getPaginatedWithJoinNoRelation(int $fromId, int $limit): array
     {
-        $response = $this->client->search(
-            $this->resolvePhysicalIndexName(),
-            [
-                'query' => ['range' => ['idSort' => ['gt' => $fromId]]],
-                'sort' => [['idSort' => 'asc']],
-                'size' => $limit,
-            ],
-        );
+        // hits whose bounce is missing are skipped, so keep scanning until rows are found or the hits are
+        // exhausted, so callers never mistake an empty filtered page for the end of the data
+        while (true) {
+            $response = $this->client->search(
+                $this->resolvePhysicalIndexName(),
+                [
+                    'query' => ['range' => ['idSort' => ['gt' => $fromId]]],
+                    'sort' => [['idSort' => 'asc']],
+                    'size' => $limit,
+                ],
+            );
 
-        $hits = $response['hits']['hits'] ?? [];
-        if ($hits === []) {
-            return [];
-        }
-
-        $records = array_map($this->hydrate(...), $hits);
-        $bounceIds = array_values(array_unique(array_map(
-            static fn (UserMessageBounceRecordInterface $record): int => $record->getBounceId(),
-            $records
-        )));
-
-        $bouncesById = $this->bounceRepository->findByIdsIndexedById($bounceIds);
-
-        $result = [];
-        foreach ($records as $record) {
-            $bounce = $bouncesById[$record->getBounceId()] ?? null;
-
-            if ($bounce === null) {
-                continue;
+            $hits = $response['hits']['hits'] ?? [];
+            if ($hits === []) {
+                return [];
             }
 
-            $result[] = ['umb' => $record, 'bounce' => $bounce];
-        }
+            $records = array_map($this->hydrate(...), $hits);
+            $bounceIds = array_values(array_unique(array_map(
+                static fn (UserMessageBounceRecordInterface $record): int => $record->getBounceId(),
+                $records
+            )));
 
-        return $result;
+            $bouncesById = $this->bounceRepository->findByIdsIndexedById($bounceIds);
+
+            $result = [];
+            foreach ($records as $record) {
+                $bounce = $bouncesById[$record->getBounceId()] ?? null;
+
+                if ($bounce === null) {
+                    continue;
+                }
+
+                $result[] = ['umb' => $record, 'bounce' => $bounce];
+            }
+
+            if ($result !== [] || count($records) < $limit) {
+                return $result;
+            }
+
+            $fromId = $records[array_key_last($records)]->getId();
+        }
     }
 
     /**

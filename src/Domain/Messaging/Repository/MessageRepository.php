@@ -129,7 +129,7 @@ class MessageRepository extends AbstractRepository implements PaginatableReposit
     {
         $this->createQueryBuilder('m')
             ->update()
-            ->set('m.metadata.bounceCount', 'm.bounceCount + 1')
+            ->set('m.metadata.bounceCount', 'm.metadata.bounceCount + 1')
             ->where('m.id = :messageId')
             ->setParameter('messageId', $messageId)
             ->getQuery()
