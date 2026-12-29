@@ -18,7 +18,7 @@ class HashGeneratorTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->subject = new HashGenerator();
+        $this->subject = new HashGenerator(parallelUseWithPhpList3: false);
     }
 
     public function testCreatePasswordHashCreatesPasswordHashCompatibleHash(): void
@@ -80,5 +80,33 @@ class HashGeneratorTest extends TestCase
         $hash = $this->subject->createPasswordHash('Bazinga!');
 
         self::assertFalse($this->subject->isLegacyHash($hash));
+    }
+
+    public function testCreatePasswordHashInParallelUseCreatesPhplist3Hash(): void
+    {
+        $subject = new HashGenerator(parallelUseWithPhpList3: true);
+
+        self::assertSame(hash('sha256', 'Bazinga!'), $subject->createPasswordHash('Bazinga!'));
+    }
+
+    public function testVerifyPasswordInParallelUseAcceptsBothSchemes(): void
+    {
+        $subject = new HashGenerator(parallelUseWithPhpList3: true);
+
+        self::assertTrue($subject->verifyPassword('Bazinga!', hash('sha256', 'Bazinga!')));
+        self::assertTrue($subject->verifyPassword('Bazinga!', password_hash('Bazinga!', PASSWORD_DEFAULT)));
+        self::assertFalse($subject->verifyPassword('wrong-password', hash('sha256', 'Bazinga!')));
+    }
+
+    public function testNeedsRehashOnlyForTheSchemeNotInUse(): void
+    {
+        $phplist3Hash = hash('sha256', 'Bazinga!');
+        $modernHash = password_hash('Bazinga!', PASSWORD_DEFAULT);
+        $parallel = new HashGenerator(parallelUseWithPhpList3: true);
+
+        self::assertTrue($this->subject->needsRehash($phplist3Hash));
+        self::assertFalse($this->subject->needsRehash($modernHash));
+        self::assertFalse($parallel->needsRehash($phplist3Hash));
+        self::assertTrue($parallel->needsRehash($modernHash));
     }
 }

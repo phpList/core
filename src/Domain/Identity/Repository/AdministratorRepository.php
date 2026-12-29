@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace PhpList\Core\Domain\Identity\Repository;
 
-use Doctrine\ORM\EntityManagerInterface;
-use Doctrine\ORM\Mapping\ClassMetadata;
 use PhpList\Core\Domain\Common\Repository\AbstractRepository;
 use PhpList\Core\Domain\Common\Repository\CursorPaginationTrait;
 use PhpList\Core\Domain\Common\Repository\Interfaces\PaginatableRepositoryInterface;
@@ -23,13 +21,10 @@ class AdministratorRepository extends AbstractRepository implements PaginatableR
 
     private HashGenerator $hashGenerator;
 
-    public function __construct(
-        EntityManagerInterface $entityManager,
-        ClassMetadata $class,
-        HashGenerator $hashGenerator = null
-    ) {
-        parent::__construct($entityManager, $class);
-        $this->hashGenerator = $hashGenerator ?? new HashGenerator();
+    /** Doctrine creates the repository, so the service cannot be injected through the constructor. */
+    public function setHashGenerator(HashGenerator $hashGenerator): void
+    {
+        $this->hashGenerator = $hashGenerator;
     }
 
     /**
@@ -59,7 +54,7 @@ class AdministratorRepository extends AbstractRepository implements PaginatableR
             return null;
         }
 
-        if ($this->hashGenerator->isLegacyHash($passwordHash)) {
+        if ($this->hashGenerator->needsRehash($passwordHash)) {
             $administrator->setPasswordHash($this->hashGenerator->createPasswordHash($plainTextPassword));
             $this->save($administrator);
         }

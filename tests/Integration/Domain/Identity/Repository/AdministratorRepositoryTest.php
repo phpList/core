@@ -8,6 +8,7 @@ use DateTime;
 use Doctrine\ORM\Tools\SchemaTool;
 use PhpList\Core\Domain\Identity\Model\Administrator;
 use PhpList\Core\Domain\Identity\Repository\AdministratorRepository;
+use PhpList\Core\Domain\Identity\Service\HashGenerator;
 use PhpList\Core\TestingSupport\Traits\DatabaseTestTrait;
 use PhpList\Core\TestingSupport\Traits\ModelTestTrait;
 use PhpList\Core\Tests\Integration\Domain\Identity\Fixtures\AdministratorFixture;
@@ -161,6 +162,27 @@ class AdministratorRepositoryTest extends KernelTestCase
         $result = $this->repository->findOneByLoginCredentials($loginName, $password);
 
         self::assertNotNull($result);
+    }
+
+    public function testFindOneByLoginCredentialsInParallelUseKeepsPhplist3Hash(): void
+    {
+        $this->repository->setHashGenerator(new HashGenerator(parallelUseWithPhpList3: true));
+
+        $result = $this->repository->findOneByLoginCredentials('john.doe', 'Bazinga!');
+
+        self::assertSame(hash('sha256', 'Bazinga!'), $result?->getPasswordHash());
+    }
+
+    public function testFindOneByLoginCredentialsInParallelUseRestoresPhplist3Hash(): void
+    {
+        $administrator = $this->repository->findOneBy(['loginName' => 'john.doe']);
+        $administrator->setPasswordHash(password_hash('Bazinga!', PASSWORD_DEFAULT));
+        $this->repository->save($administrator);
+        $this->repository->setHashGenerator(new HashGenerator(parallelUseWithPhpList3: true));
+
+        $result = $this->repository->findOneByLoginCredentials('john.doe', 'Bazinga!');
+
+        self::assertSame(hash('sha256', 'Bazinga!'), $result?->getPasswordHash());
     }
 
     public function testSavePersistsAndFlushesModel(): void
